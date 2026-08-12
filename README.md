@@ -1,0 +1,405 @@
+<div align="center">
+
+<img src="docs/img/logo.png" alt="AlexaIoT" width="440">
+
+# AlexaIoT
+
+**Fita de LED controlada por voz, painel web e aplicativo**
+
+![ESP32](https://img.shields.io/badge/ESP32-Freenove_WROOM-000?style=flat-square&logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-C++-00979D?style=flat-square&logo=arduino&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Expo](https://img.shields.io/badge/Expo-SDK_57-000?style=flat-square&logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres_17-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![MQTT](https://img.shields.io/badge/MQTT-Mosquitto-660066?style=flat-square&logo=eclipsemosquitto&logoColor=white)
+![Alexa](https://img.shields.io/badge/Alexa-Sinric_Pro-00CAFF?style=flat-square&logo=amazonalexa&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deploy-Vercel-000?style=flat-square&logo=vercel&logoColor=white)
+
+Projeto de estágio que liga uma fita de LED a três caminhos de controle ao mesmo
+tempo: comando de voz pela Alexa, painel web e aplicativo. Os três compartilham
+o mesmo estado, então o que você faz em um aparece nos outros em segundos. Com
+fita endereçável, também entram cor, brilho e efeitos. Um ESP32 recebe os
+comandos, um broker MQTT próprio faz a ponte em tempo real, e o Postgres guarda
+histórico, telemetria e agendamentos que rodam sozinhos.
+
+[Painel ao vivo](https://iot-fita-led.vercel.app) ·
+[Guia de montagem](docs/hardware.md) ·
+[Comandos de voz](docs/alexa.md) ·
+[Broker MQTT](docs/mqtt.md)
+
+</div>
+
+---
+
+## Arquitetura
+
+```
+  Voz     ->  Echo  ->  nuvem Alexa  ->  nuvem Sinric  ->  WebSocket  ->  ESP32
+  Painel  ->  API na Vercel  ->  broker MQTT na VPS  ->  ESP32
+  App     ->  API na Vercel  ->  broker MQTT na VPS  ->  ESP32
+  ESP32   ->  Supabase  ->  Realtime  ->  painel e app
+```
+
+Ligar pela voz atualiza o painel. Ligar pelo painel atualiza o app da Alexa.
+Nada disso exige abrir porta no roteador: quem inicia toda conexão é a placa.
+
+## Como fica montado
+
+| Com módulo relé | Com fita WS2812B |
+|---|---|
+| <img src="docs/img/setup-rele.jpg" alt="Montagem com relé"> | <img src="docs/img/setup-ws2812.jpg" alt="Montagem com fita endereçável"> |
+| Liga e desliga uma fita comum de 12V. | Cor, brilho e efeitos por LED, em 5V. |
+
+## Estado do projeto
+
+| Parte | Situação |
+|---|---|
+| Firmware com Alexa, MQTT e Supabase | pronto, gravado e verificado na placa |
+| Painel Next.js com login e histórico | pronto, build limpo |
+| Banco Supabase com RLS e Realtime | aplicado no projeto `ijqddazeeghynbcuhjut` |
+| Broker MQTT próprio na VPS | no ar, com autenticação e ACL por tópico |
+| Painel publicado na Vercel | https://iot-fita-led.vercel.app |
+| App móvel publicado no Expo | @estevam5s/controle-iot, canal production |
+| Agenda e cenas | cron do banco executa mesmo com tudo fechado |
+| Firmware WS2812B com cor e efeitos | pronto, falta a fita chegar |
+| Cafeteira no segundo ESP32 | firmware gravado, comando verificado |
+| Relé acionando a fita | GPIO comuta; falta completar a fiação do módulo |
+
+## Estrutura
+
+```
+logo.png                arte original da marca, fora do versionamento
+web/                    painel Next.js 16 (App Router, Tailwind 4, Supabase, MQTT)
+App/                    app móvel React Native com Expo SDK 57
+supabase/*.sql          schema, RLS, seed e realtime, aplicados por script
+firmware/luz-rgb/       fita WS2812B: cor, brilho e efeitos, com Alexa e MQTT
+firmware/cafeteira/     cafeteira no segundo ESP32, mesmo desenho do relé
+firmware/diagnostico-rele/  varre os GPIOs para achar o pino do relé
+firmware/luz-completo/  relé com Alexa + MQTT + telemetria
+firmware/luz-sinric/    relé só com Alexa, sem painel
+firmware/luz-alexa/     relé só na rede local, emula Philips Hue, sem nuvem
+scripts/                setup, wifi, compilar, gravar, monitor, boot, sinric, supabase
+docs/hardware.md        fiação, dimensionamento da fonte e cuidados
+docs/alexa.md           os três caminhos para ligar a Alexa, com prós e contras
+docs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás
+```
+
+## Como rodar
+
+### Firmware
+
+```bash
+./scripts/setup.sh                 # arduino-cli, core esp32, bibliotecas, pyserial
+./scripts/wifi.sh                  # grava SSID e senha nos arquivos de secrets
+./scripts/gravar.sh completo       # relé
+./scripts/gravar.sh rgb            # fita WS2812B endereçável
+python3 scripts/boot.py            # reseta a placa e mostra o boot com tempos
+node scripts/testar-rele.mjs       # alterna o relé para você ouvir o clique
+```
+
+Depois de trocar de firmware, ajuste o tipo de saída em **Ajustes** no painel.
+É isso que decide se aparecem os controles de cor e qual pinagem a página de
+ligação mostra.
+
+Boot esperado:
+
+```
+[  0.81s] === Fita de LED: Alexa + MQTT + Supabase ===
+[  1.42s] Conectando em "sua-rede"..
+[  1.42s] IP: 192.168.1.105
+[  4.08s] [supabase] telemetria enviada, HTTP 200
+[  6.72s] [mqtt] conectado
+[  6.72s] [sinric] conectado a nuvem
+```
+
+Se a gravação travar em `Connecting....`, segure o botão **BOOT** da placa até a
+barra de progresso andar.
+
+### Painel
+
+```bash
+cd web
+npm install
+cp .env.example .env.local     # e preencha
+npm run dev
+```
+
+## O que o painel faz
+
+| Rota | Conteúdo |
+|---|---|
+| `/` | landing com a explicação do projeto e o resumo da ligação |
+| `/entrar`, `/cadastrar` | autenticação por e-mail e senha |
+| `/painel` | controle ao vivo, métricas e quatro gráficos |
+| `/agenda` | agendamentos por horário e cenas salvas |
+| `/dispositivos` | cadastro e configuração: Wi-Fi, Sinric, broker, GPIO e gerador do secrets.h |
+| `/alexa` | frases de voz que a Alexa entende e diagnóstico |
+| `/hardware` | guia completo: foto real, materiais, passo a passo, pinagem e diagnóstico |
+| `/historico` | comandos com a origem de cada um, e eventos do firmware |
+| `/configuracoes` | credenciais do firmware e configuração do broker |
+
+### API
+
+| Método | Rota | Autenticação |
+|---|---|---|
+| POST | `/api/comando` | cookie do navegador ou `Authorization: Bearer <jwt>` |
+| GET | `/api/dispositivos` | cookie do navegador ou Bearer |
+| POST | `/api/telemetria` | `device_token` do firmware |
+| POST | `/api/automacao` | segredo compartilhado, usado pelo cron do banco |
+
+O painel web manda a sessão em cookie; o app móvel manda o mesmo JWT no header.
+Nos dois casos o cliente roda sob RLS como o usuário logado.
+
+```bash
+curl -X POST http://localhost:3000/api/telemetria \
+  -H "Content-Type: application/json" \
+  -d '{"token":"SEU_DEVICE_TOKEN","ligado":false,"rssi":-52,"heap":210000}'
+```
+
+## Banco
+
+Aplicado pela Management API, sem precisar abrir o painel do Supabase:
+
+```bash
+./scripts/supabase.sh aplicar        # roda supabase/*.sql em ordem
+./scripts/supabase.sh tabelas
+./scripts/supabase.sh sql "select * from devices"
+```
+
+Seis tabelas com RLS por usuário: `profiles`, `devices`, `device_pins`,
+`commands`, `telemetry` e `events`. Realtime habilitado em quatro delas.
+
+O firmware não carrega a chave de serviço. Ele se identifica pelo
+`device_token` e escreve através das funções `registrar_telemetria` e
+`registrar_evento`, que são `security definer`. Um token vazado mexe em um
+dispositivo, não na base inteira.
+
+## Caminho do comando
+
+Quem publica no broker é sempre o servidor. A senha do MQTT viraria parte do
+bundle se o navegador publicasse direto, e bundle é público mesmo em rota
+protegida. Então painel e app chamam `/api/comando`, que publica com a
+credencial guardada nas variáveis de ambiente da Vercel.
+
+A volta é o Realtime do Supabase, que roda sobre o JWT do próprio usuário e
+respeita as mesmas policies de RLS. O firmware avisa o banco em até 2,5 s depois
+de cada mudança, além do ciclo normal de um minuto.
+
+Medido em produção: a API responde em cerca de 0,7 s e a confirmação chega em
+1,6 s. Como esperar mesmo 1,6 s deixa o botão com cara de travado, a interface
+aplica a intenção na hora e a substitui quando a confirmação chega. Se nada
+chegar em 12 s, o estado volta ao real e aparece um aviso, em vez de a tela
+continuar mostrando algo que não aconteceu.
+
+Em desenvolvimento, definir `NEXT_PUBLIC_MQTT_URL` no `.env.local` religa o MQTT
+direto do navegador: latência menor e útil para depurar o firmware. Essa
+variável não existe em produção, de propósito.
+
+O estado é publicado com retain no broker, e a presença usa o Last Will: se a
+placa cair sem se despedir, o broker publica `offline` no lugar dela.
+
+## Segurança
+
+- `.env`, `web/.env.local` e os `secrets-*.h` estão no `.gitignore`.
+- A chave `service_role` e o token `sbp_` ficam apenas no servidor. Nada de
+  `NEXT_PUBLIC_` neles.
+- RLS ativo em todas as tabelas, com policies por dono do dispositivo.
+- O broker é o Mosquitto da VPS, com autenticação obrigatória e ACL por tópico.
+  Detalhes em [docs/mqtt.md](docs/mqtt.md).
+- Nenhuma credencial de MQTT vai para o bundle do painel nem do app. Auditado no
+  build publicado: os chunks não contêm senha de broker, service_role nem token
+  de gerenciamento.
+- O usuário `iot_painel` existe para o modo de desenvolvimento e é limitado por
+  ACL aos tópicos `estagio/#`, sem alcance ao Home Assistant.
+- O tráfego do ESP32 até o broker é MQTT em texto claro na porta 1883, dentro da
+  internet. Para uma fita de LED isso é aceitável; para algo que importe, use o
+  listener TLS em 8883 com o certificado da VPS.
+
+## Hardware
+
+A pinagem completa fica em [docs/hardware.md](docs/hardware.md) e também dentro
+do painel, em `/hardware`, lida do banco.
+
+| Pino do ESP32 | Vai para | Função |
+|---|---|---|
+| GPIO26 | IN do módulo relé | aciona o relé |
+| 5V (VIN) | VCC do módulo relé | alimenta a bobina |
+| GND | GND do relé e da fonte | referência comum |
+| COM do relé | positivo da fonte 12V | entrada de potência |
+| NO do relé | positivo da fita | saída chaveada |
+
+Use o contato **NO**, nunca o NC: assim a fita fica apagada se o ESP32 estiver
+desligado ou reiniciando.
+
+## Publicação
+
+O painel roda em <https://iot-fita-led.vercel.app>, projeto `iot-fita-led` na
+conta `estevam5s`. Para republicar:
+
+```bash
+cd web && npx vercel deploy --prod
+```
+
+As variáveis vivem no projeto da Vercel, não no repositório. Só três são
+públicas: a URL do Supabase, a chave anon e nada mais. `SUPABASE_SERVICE_ROLE_KEY`,
+`MQTT_URL`, `MQTT_USER` e `MQTT_PASS` estão marcadas como encrypted e só existem
+no servidor.
+
+## Agenda e cenas
+
+**Agendamentos** rodam no banco, com `pg_cron` a cada minuto. Valem com o
+navegador fechado e o celular desligado. O horário é o de Brasília, convertido
+na hora de comparar.
+
+**Cenas** são combinações salvas de cor, brilho e efeito, aplicadas em um toque.
+Elas não disparam sozinhas: para isso, crie um agendamento.
+
+A entrega até a placa passa por `pg_net`: o cron chama `/api/automacao`, que
+valida um segredo guardado em `public.config_automacao` e publica no broker. Sem
+esse elo o banco ficaria coerente e a fita não mudaria, que é o pior dos mundos.
+
+Verificado na bancada: um agendamento criado para dali a 100 segundos disparou
+sozinho e a placa registrou `{"ligado":true,"cor":"#00ff88","brilho":55}` no
+serial, sem nenhum navegador aberto.
+
+## App móvel
+
+Publicado como `@estevam5s/controle-iot`. Para atualizar sem passar pela loja:
+
+```bash
+cd App
+CI=1 npx eas-cli update --branch production --environment production -m "o que mudou"
+```
+
+Gerar um APK instalável:
+
+```bash
+CI=1 npx eas-cli build --platform android --profile preview
+```
+
+As variáveis do app vivem no EAS, não no repositório. Só as `EXPO_PUBLIC_*`
+entram no bundle, e nenhuma delas é segredo.
+
+## Marca
+
+O logo vive em `logo.png`, na raiz. Os assets derivados foram gerados a partir
+dele e ficam versionados:
+
+| Arquivo | Uso |
+|---|---|
+| `web/src/app/favicon.ico` | aba do navegador, 16/32/48 px |
+| `web/src/app/icon.png` | ícone de 512 px, PWA e navbar |
+| `web/src/app/apple-icon.png` | atalho na tela de início do iOS |
+| `web/src/app/opengraph-image.png` | prévia ao compartilhar o link |
+| `App/assets/icon.png` | ícone do app |
+| `App/assets/adaptive-icon.png` | ícone adaptativo do Android |
+| `App/assets/splash-icon.png` | tela de abertura |
+
+Duas decisões que valem registro. O favicon usa um recorte fechado na casa com
+o anel da Alexa: o logo inteiro vira um borrão azul em 16 px. E a marca aparece
+sempre dentro de um quadrado preto próprio, porque é neon sobre preto e sumiria
+no tema claro.
+
+## Configurando sem editar arquivo
+
+Rede Wi-Fi, credenciais do Sinric e endereço do broker mudam com o tempo. Em
+**Dispositivos** dá para editar tudo isso pelo painel ou pelo app, e o botão
+`secrets.h` monta o arquivo pronto para colar em `firmware/`. Isso evita erro de
+digitação e garante que o namespace MQTT e o token batem com o cadastro.
+
+O que fica no banco é a configuração desejada; a placa continua com a cópia
+gravada nela. Depois de mudar algo, gere o arquivo e regrave.
+
+## Entrega dos agendamentos
+
+O caminho normal é push: o cron do banco chama a API, que publica no broker. Só
+que MQTT não garante entrega, e uma assinatura caída sem a placa perceber faz a
+mensagem sumir em silêncio. Foi o que aconteceu num teste real: o `pg_net`
+registrou HTTP 200, o broker aceitou a publicação, e mesmo assim a fita não
+mudou.
+
+Por isso existe uma segunda camada, por pull: junto de cada telemetria o
+firmware pergunta se ficou algum comando de automação para trás e aplica o mais
+recente. A rota `/api/automacao` marca o comando como aplicado quando o push dá
+certo, então o pull não repete o que já foi entregue.
+
+Comandos com mais de dez minutos são descartados: ninguém quer a luz acendendo
+sozinha porque um agendamento antigo ficou pendurado na fila.
+
+## Quando o relé não aciona
+
+O módulo tem três pinos: **IN, GND e VCC**. Os três precisam estar ligados. LED
+aceso significa apenas que VCC e GND estão bons; se o IN estiver solto, o relé
+nunca comuta e nada no software resolve.
+
+Para descobrir onde o fio de sinal está de fato:
+
+```bash
+./scripts/gravar.sh diagnostico
+python3 scripts/boot.py
+```
+
+O firmware varre os GPIOs seguros um a um, anunciando cada um no serial e
+alternando o nível. Quando o relé clicar, o pino anunciado é onde o fio está, e
+o texto diz se ele aciona em nível alto ou baixo.
+
+## Vários aparelhos
+
+O projeto controla mais de um ESP32 ao mesmo tempo. Cada aparelho tem namespace
+MQTT próprio, token próprio e device próprio na Alexa; o painel troca entre eles
+por um seletor, e a agenda, o histórico e a telemetria são separados.
+
+Hoje estão cadastrados a **Fita de LED** e a **Cafeteira**. A conta gratuita do
+Sinric Pro permite três aparelhos com voz.
+
+## Configurar sem cabo
+
+Depois da primeira gravação, mudanças de rede, credenciais e broker chegam
+sozinhas na placa. Você edita em **Dispositivos** e a placa aplica em até um
+minuto, reiniciando por conta própria.
+
+Como funciona: cada alteração nos campos que o firmware usa incrementa uma
+versão no banco. A placa pergunta essa versão junto da telemetria e, quando
+muda, baixa a configuração inteira, grava na memória não volátil e reinicia. Ao
+subir de novo, confirma para o banco qual versão está rodando, e o painel mostra
+isso no cartão do aparelho.
+
+O `secrets.h` continua existindo como padrão de fábrica: é o que vale no
+primeiro boot de uma placa nova e para onde ela volta se algo der errado.
+
+### O que protege contra ficar sem acesso
+
+Uma rede Wi-Fi errada salva no painel deixaria a placa órfã: sem rede, ela não
+buscaria a correção. Por isso o Wi-Fi novo entra em teste e só vira definitivo
+depois de conectar de fato. Se falhar, a placa volta sozinha para a última rede
+que funcionou e marca a configuração como recusada, em vez de tentar de novo em
+laço.
+
+Isso não é teoria: aconteceu num teste real. A senha estava nula no banco, o
+firmware a tratou como vazia, a conexão falhou por trinta segundos e o retorno
+automático devolveu a placa à rede boa. O bug foi corrigido — campo vazio agora
+significa "não informado", nunca "apagar" — e a rede de segurança provou que
+funciona.
+
+### O que ainda precisa de cabo
+
+| Mudança | Precisa de cabo |
+|---|---|
+| Cor, brilho, efeito | não, é instantâneo pelo MQTT |
+| Wi-Fi, Sinric, broker, GPIO, número de LEDs | não, chega em até um minuto |
+| Firmware novo, com código diferente | não, dá para usar OTA na mesma rede |
+| Trocar entre firmwares diferentes | sim, uma vez |
+| Placa nova, primeira gravação | sim |
+
+Para atualizar o código pela rede, sem cabo, o firmware já expõe OTA. Na mesma
+rede da placa:
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32 --upload \
+  --port luz-esp32.local firmware/luz-completo
+```
+
+A senha do OTA está em `SENHA_OTA`, no próprio firmware.

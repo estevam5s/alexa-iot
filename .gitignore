@@ -1,0 +1,57 @@
+# ---------------------------------------------------------------------------
+# Segredos. Nada daqui vai para o repositório, nem sendo ele privado.
+# Os arquivos .example ao lado mostram o formato, sem os valores.
+# ---------------------------------------------------------------------------
+
+# Credenciais dos scripts, do painel e do app
+.env
+.env.*
+!.env.example
+
+# Credenciais gravadas no firmware: Wi-Fi, Sinric, broker e token do banco
+firmware/**/secrets.h
+firmware/**/secrets-*.h
+!firmware/**/secrets*.h.example
+
+# ---------------------------------------------------------------------------
+# Dependências e artefatos de build
+# ---------------------------------------------------------------------------
+
+node_modules/
+.next/
+out/
+dist/
+.expo/
+.vercel/
+*.tsbuildinfo
+
+# arduino-cli
+.build*/
+*.bin
+*.elf
+*.map
+*.hex
+
+# Python
+__pycache__/
+*.pyc
+
+# ---------------------------------------------------------------------------
+# Arte original.
+#
+# Os assets derivados (ícones e fotos otimizadas) estão versionados em
+# web/src/app, web/public, App/assets e docs/img. Os originais pesam alguns
+# megabytes e não são necessários para rodar o projeto.
+# ---------------------------------------------------------------------------
+
+logo.png
+setup.png
+setup2.png
+
+# ---------------------------------------------------------------------------
+# Sistema
+# ---------------------------------------------------------------------------
+
+.DS_Store
+._*
+*.log

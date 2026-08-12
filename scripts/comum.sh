@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Configuração compartilhada pelos demais scripts.
+set -euo pipefail
+
+export PATH="/opt/homebrew/bin:$PATH"
+
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Freenove ESP32-WROOM: compatível com o perfil "ESP32 Dev Module".
+FQBN="esp32:esp32:esp32"
+
+# Ver o comentário em setup.sh sobre por que não usamos o core 3.x.
+VERSAO_CORE="2.0.17"
+
+# O CH340 costuma falhar em 921600 com cabos longos. 460800 é rápido e estável.
+VELOCIDADE_UPLOAD="${VELOCIDADE_UPLOAD:-460800}"
+VELOCIDADE_MONITOR="115200"
+
+# Escolhe qual firmware montar. Sem argumento, usa o local (Espalexa).
+#   ./scripts/gravar.sh           -> luz-alexa
+#   ./scripts/gravar.sh sinric    -> luz-sinric
+escolher_sketch() {
+  local alvo="${1:-alexa}"
+  EXTRA_FLAGS=()
+
+  case "$alvo" in
+    alexa|luz-alexa|local)
+      SKETCH="$RAIZ/firmware/luz-alexa"
+      BUILD="$RAIZ/.build"
+      ARQ_SECRETS="$SKETCH/secrets.h"
+      ;;
+    sinric|luz-sinric|remoto)
+      SKETCH="$RAIZ/firmware/luz-sinric"
+      BUILD="$RAIZ/.build-sinric"
+      ARQ_SECRETS="$SKETCH/secrets-sinric.h"
+      # A SinricPro 4.x usa std::variant, que é C++17. O core 2.0.17 compila em
+      # C++11 por padrão, então o padrão precisa ser forçado aqui.
+      EXTRA_FLAGS=(--build-property "compiler.cpp.extra_flags=-std=gnu++17")
+      ;;
+    completo|luz-completo|tudo)
+      SKETCH="$RAIZ/firmware/luz-completo"
+      BUILD="$RAIZ/.build-completo"
+      ARQ_SECRETS="$SKETCH/secrets-completo.h"
+      EXTRA_FLAGS=(--build-property "compiler.cpp.extra_flags=-std=gnu++17")
+      ;;
+    rgb|luz-rgb|ws2812)
+      SKETCH="$RAIZ/firmware/luz-rgb"
+      BUILD="$RAIZ/.build-rgb"
+      ARQ_SECRETS="$SKETCH/secrets-rgb.h"
+      # FastLED somada a SinricPro e TLS passa de 1,3 MB e não cabe na partição
+      # padrão. O esquema min_spiffs dá 1,9 MB para a aplicação e mantém OTA.
+      EXTRA_FLAGS=(
+        --build-property "compiler.cpp.extra_flags=-std=gnu++17"
+        --board-options "PartitionScheme=min_spiffs"
+      )
+      ;;
+    diagnostico|diag)
+      SKETCH="$RAIZ/firmware/diagnostico-rele"
+      BUILD="$RAIZ/.build-diag"
+      # Não usa rede nem credenciais: é só varredura de pino.
+      ARQ_SECRETS=""
+      EXTRA_FLAGS=()
+      ;;
+    cafeteira|cafe)
+      SKETCH="$RAIZ/firmware/cafeteira"
+      BUILD="$RAIZ/.build-cafeteira"
+      ARQ_SECRETS="$SKETCH/secrets-cafeteira.h"
+      EXTRA_FLAGS=(--build-property "compiler.cpp.extra_flags=-std=gnu++17")
+      ;;
+    *)
+      echo "Firmware desconhecido: $alvo (alexa, sinric, completo, rgb, cafeteira, diagnostico)" >&2
+      exit 1
+      ;;
+  esac
+}
+
+# Descobre a porta do ESP32. Pode ser forçada com:  PORTA=/dev/cu.xxx ./script.sh
+detectar_porta() {
+  if [[ -n "${PORTA:-}" ]]; then
+    echo "$PORTA"
+    return
+  fi
+
+  local achadas=()
+  for p in /dev/cu.usbserial-* /dev/cu.wchusbserial* /dev/cu.SLAB_USBtoUART* /dev/cu.usbmodem*; do
+    [[ -e "$p" ]] && achadas+=("$p")
+  done
+
+  if [[ ${#achadas[@]} -eq 0 ]]; then
+    echo "Nenhuma porta serial encontrada. O ESP32 esta conectado?" >&2
+    echo "Dica: use um cabo USB de dados, nao um cabo so de carga." >&2
+    exit 1
+  fi
+
+  if [[ ${#achadas[@]} -gt 1 ]]; then
+    echo "Mais de uma porta encontrada: ${achadas[*]}" >&2
+    echo "Escolha uma com:  PORTA=${achadas[0]} $0" >&2
+    exit 1
+  fi
+
+  echo "${achadas[0]}"
+}
+
+conferir_secrets() {
+  # Firmware de diagnóstico não tem credenciais para conferir.
+  [[ -z "${ARQ_SECRETS:-}" ]] && return 0
+
+  if [[ ! -f "$ARQ_SECRETS" ]]; then
+    echo "Falta o arquivo $ARQ_SECRETS" >&2
+    echo "Crie a partir do exemplo ao lado e preencha." >&2
+    exit 1
+  fi
+
+  if grep -q "NOME_DA_SUA_REDE" "$ARQ_SECRETS"; then
+    echo "O Wi-Fi ainda nao foi configurado em $ARQ_SECRETS" >&2
+    echo "Rode:  ./scripts/wifi.sh" >&2
+    exit 1
+  fi
+}
