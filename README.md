@@ -236,17 +236,26 @@ desligado ou reiniciando.
 
 ## Publicação
 
-O painel roda em <https://iot-fita-led.vercel.app>, projeto `iot-fita-led` na
-conta `estevam5s`. Para republicar:
+O painel roda em <https://iot-fita-led.vercel.app>. O repositório é
+`estevam5s/alexa-iot`, privado, e a Vercel está ligada a ele: **todo push na
+branch `main` publica em produção automaticamente**.
 
 ```bash
-cd web && npx vercel deploy --prod
+git add -A
+git commit -m "o que mudou"
+git push
 ```
 
-As variáveis vivem no projeto da Vercel, não no repositório. Só três são
-públicas: a URL do Supabase, a chave anon e nada mais. `SUPABASE_SERVICE_ROLE_KEY`,
-`MQTT_URL`, `MQTT_USER` e `MQTT_PASS` estão marcadas como encrypted e só existem
-no servidor.
+Branches diferentes de `main` geram deploy de prévia, com URL própria, sem
+tocar em produção. Útil para experimentar sem risco.
+
+As variáveis de ambiente vivem no projeto da Vercel, não no repositório. Só duas
+são públicas: a URL do Supabase e a chave anon. `SUPABASE_SERVICE_ROLE_KEY`,
+`MQTT_URL`, `MQTT_USER` e `MQTT_PASS` estão marcadas como encrypted e existem
+apenas no servidor.
+
+A raiz do projeto na Vercel aponta para `web/`, já que o repositório guarda o
+painel, o aplicativo e o firmware juntos.
 
 ## Agenda e cenas
 
