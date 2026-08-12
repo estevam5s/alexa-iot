@@ -412,3 +412,41 @@ arduino-cli compile --fqbn esp32:esp32:esp32 --upload \
 ```
 
 A senha do OTA está em `SENHA_OTA`, no próprio firmware.
+
+## Repositório e deploy
+
+O código vive em `estevam5s/alexa-iot`, privado. A Vercel está ligada a esse
+repositório: **todo push na `main` publica em produção**, e qualquer outra
+branch gera apenas uma prévia com URL própria.
+
+```bash
+git add -A
+git commit -m "o que mudou"
+git push          # a Vercel constrói e publica sozinha
+```
+
+O aplicativo continua com ciclo próprio, porque o Expo não passa pela Vercel:
+
+```bash
+cd App
+npm run publicar                                   # canal production
+CI=1 npx eas-cli update --branch preview --environment preview -m "..."
+```
+
+### O que nunca entra no repositório
+
+Senhas de Wi-Fi, credenciais do Sinric, senha do broker, chave `service_role`,
+tokens de gerenciamento e a arte original. Os arquivos `.example` ao lado
+mostram o formato esperado, sem os valores.
+
+Como o secret scanning do GitHub só existe em plano Enterprise para repositório
+privado, há uma verificação local instalada como hook de pre-commit:
+
+```bash
+./scripts/verificar-segredos.sh                    # à mão, quando quiser
+ln -sf ../../scripts/verificar-segredos.sh .git/hooks/pre-commit   # já instalado
+```
+
+Ela procura formatos de credencial, não valores específicos: um segredo
+rotacionado continuaria sendo detectado. Se acusar falso positivo, ajuste o
+padrão no próprio script.
