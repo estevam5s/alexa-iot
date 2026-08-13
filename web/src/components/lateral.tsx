@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronsLeft, ChevronsRight, Globe, LogOut, Menu, X } from "lucide-react";
 import { cn } from "@/components/ui";
 import { Marca, MarcaComNome } from "@/components/marca";
@@ -75,7 +76,14 @@ function Itens({
   const caminho = usePathname();
 
   return (
-    <nav className={cn("flex flex-1 flex-col gap-4 overflow-y-auto", recolhida ? "px-2" : "px-3")}>
+    // min-h-0 é o que deixa o overflow funcionar: sem ele um filho flex cresce
+    // até o conteúdo e empurra o rodapé para fora da gaveta.
+    <nav
+      className={cn(
+        "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain",
+        recolhida ? "px-2" : "px-3",
+      )}
+    >
       {GRUPOS_NAV.map((grupo) => (
         <div key={grupo.titulo}>
           {!recolhida && (
@@ -209,21 +217,70 @@ export function BarraLateral({
   );
 }
 
-/** Menu completo em gaveta, para telas onde a lateral não cabe. */
+/**
+ * Menu completo em gaveta, para telas onde a lateral não cabe.
+ *
+ * A gaveta vai para um portal no body de propósito. O botão vive dentro de um
+ * cabeçalho com `backdrop-blur`, e `backdrop-filter` faz do elemento o bloco de
+ * contenção dos descendentes `fixed`: a gaveta ficava presa na faixa de 56px do
+ * cabeçalho, recortada, com a página aparecendo por trás dos itens.
+ */
 export function MenuMobile({ nome, email }: { nome: string; email: string }) {
   const [aberto, setAberto] = useState(false);
+  const [montado, setMontado] = useState(false);
   const caminho = usePathname();
+
+  // O portal precisa do document, que só existe depois da montagem no cliente.
+  useEffect(() => setMontado(true), []);
 
   // Navegou: fecha a gaveta, senão ela cobre a página de destino.
   useEffect(() => setAberto(false), [caminho]);
 
   // Gaveta aberta trava a rolagem do fundo, senão a página escorrega atrás.
   useEffect(() => {
-    document.body.style.overflow = aberto ? "hidden" : "";
+    if (!aberto) return;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = anterior;
     };
   }, [aberto]);
+
+  // Esc fecha, como em qualquer diálogo.
+  useEffect(() => {
+    if (!aberto) return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAberto(false);
+    };
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [aberto]);
+
+  const gaveta = (
+    <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
+      <div
+        className="absolute inset-0 bg-black/60"
+        onClick={() => setAberto(false)}
+        aria-hidden
+      />
+      <div className="absolute inset-y-0 left-0 flex h-dvh w-[280px] max-w-[85vw] flex-col border-r border-[var(--borda)] bg-[var(--superficie)] py-4 shadow-2xl">
+        <div className="mb-4 flex shrink-0 items-center justify-between px-5">
+          <MarcaComNome tamanho={30} />
+          <button
+            type="button"
+            onClick={() => setAberto(false)}
+            aria-label="Fechar menu"
+            className="rounded-lg p-2 text-[var(--texto-fraco)] hover:bg-[var(--superficie-2)]"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <Itens recolhida={false} aoNavegar={() => setAberto(false)} />
+        <Rodape recolhida={false} nome={nome} email={email} />
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -237,31 +294,7 @@ export function MenuMobile({ nome, email }: { nome: string; email: string }) {
         <Menu size={20} />
       </button>
 
-      {aberto && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setAberto(false)}
-            aria-hidden
-          />
-          <div className="absolute inset-y-0 left-0 flex w-[272px] flex-col bg-[var(--superficie)] py-4 shadow-xl">
-            <div className="mb-4 flex items-center justify-between px-5">
-              <MarcaComNome tamanho={30} />
-              <button
-                type="button"
-                onClick={() => setAberto(false)}
-                aria-label="Fechar menu"
-                className="rounded-lg p-2 text-[var(--texto-fraco)] hover:bg-[var(--superficie-2)]"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <Itens recolhida={false} aoNavegar={() => setAberto(false)} />
-            <Rodape recolhida={false} nome={nome} email={email} />
-          </div>
-        </div>
-      )}
+      {aberto && montado && createPortal(gaveta, document.body)}
     </>
   );
 }

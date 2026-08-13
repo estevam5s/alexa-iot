@@ -11,6 +11,7 @@ import {
   Pencil,
   Radio,
   Trash2,
+  UploadCloud,
   Wifi,
   WifiOff,
   X,
@@ -20,11 +21,13 @@ import { apagarDispositivo, gerarSecrets } from "./acoes";
 import FormDispositivo from "./form";
 import { Botao, Cartao, Selo } from "@/components/ui";
 import EstadoConfig from "@/components/estado-config";
+import AtualizarPlaca from "@/components/atualizar-placa";
 import type { Dispositivo } from "@/lib/tipos";
 
 export default function CartaoDispositivo({ dispositivo }: { dispositivo: Dispositivo }) {
   const [editando, setEditando] = useState(false);
   const [secrets, setSecrets] = useState<string | null>(null);
+  const [atualizar, setAtualizar] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const [pendente, iniciar] = useTransition();
 
@@ -169,6 +172,14 @@ export default function CartaoDispositivo({ dispositivo }: { dispositivo: Dispos
           secrets.h
         </Botao>
         <Botao
+          onClick={() => setAtualizar((v) => !v)}
+          className="flex-1 py-2 text-sm"
+          title="Como enviar a mudança para a placa"
+        >
+          <UploadCloud size={14} />
+          Atualizar placa
+        </Botao>
+        <Botao
           variante="perigo"
           onClick={confirmarApagar}
           disabled={pendente}
@@ -218,6 +229,23 @@ export default function CartaoDispositivo({ dispositivo }: { dispositivo: Dispos
             Você só precisa disto na primeira gravação de uma placa nova. Depois, mudanças
             de rede e credenciais chegam sozinhas pelo painel, sem cabo.
           </p>
+        </div>
+      )}
+
+      {atualizar && (
+        <div className="space-y-3 border-t border-[var(--borda)] pt-3">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Levar a mudança até a placa</p>
+            <button
+              type="button"
+              onClick={() => setAtualizar(false)}
+              className="rounded-md p-1.5 text-[var(--texto-fraco)] hover:bg-[var(--superficie-2)]"
+              title="Fechar"
+            >
+              <X size={14} />
+            </button>
+          </div>
+          <AtualizarPlaca dispositivo={dispositivo} />
         </div>
       )}
     </Cartao>

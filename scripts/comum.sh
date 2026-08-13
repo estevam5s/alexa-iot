@@ -101,6 +101,32 @@ detectar_porta() {
   echo "${achadas[0]}"
 }
 
+# Senha e hostname do OTA saem do próprio .ino, que já é onde estão definidos.
+# Ler daqui evita uma segunda cópia que envelhece sem ninguém perceber.
+ler_ota() {
+  local arquivo
+  arquivo="$(ls "$SKETCH"/*.ino | head -1)"
+  SENHA_OTA="$(sed -n 's/^#define SENHA_OTA "\(.*\)"$/\1/p' "$arquivo" | head -1)"
+  HOSTNAME_OTA="$(sed -n 's/^#define HOSTNAME "\(.*\)"$/\1/p' "$arquivo" | head -1)"
+
+  if [[ -z "$SENHA_OTA" ]]; then
+    echo "Este firmware nao tem OTA: $(basename "$SKETCH")" >&2
+    exit 1
+  fi
+}
+
+# Caminho do espota.py do core instalado. A versao vem de VERSAO_CORE para os
+# dois nunca saírem de sincronia.
+caminho_espota() {
+  local p="$HOME/Library/Arduino15/packages/esp32/hardware/esp32/$VERSAO_CORE/tools/espota.py"
+  if [[ ! -f "$p" ]]; then
+    echo "espota.py nao encontrado em $p" >&2
+    echo "Rode ./scripts/setup.sh para instalar o core do ESP32." >&2
+    exit 1
+  fi
+  echo "$p"
+}
+
 conferir_secrets() {
   # Firmware de diagnóstico não tem credenciais para conferir.
   [[ -z "${ARQ_SECRETS:-}" ]] && return 0

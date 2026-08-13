@@ -7,6 +7,7 @@ import {
   Cable,
   CalendarClock,
   Cpu,
+  Download,
   Info,
   LayoutDashboard,
   LogOut,
@@ -47,6 +48,7 @@ const GRUPOS: { titulo: string; itens: Item[] }[] = [
     titulo: "Projeto",
     itens: [
       { href: "/documentacao", rotulo: "Documentação", icone: BookOpen, descricao: "Como funciona" },
+      { href: "/baixar", rotulo: "Baixar o app", icone: Download, descricao: "Android e desktop" },
       { href: "/versao", rotulo: "Versão", icone: Info, descricao: "O que mudou" },
       { href: "/(tabs)/ajustes", rotulo: "Ajustes", icone: Settings, descricao: "Conta e Sinric" },
     ],

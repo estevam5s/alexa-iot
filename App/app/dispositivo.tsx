@@ -17,6 +17,9 @@ import { supabase } from "../lib/supabase";
 import { useDispositivo } from "../lib/dispositivo";
 import { espaco, raio, useTema } from "../lib/tema";
 import { Botao, Cartao, Campo, Carregando, Linha, Selo, Texto, Titulo, Vazio } from "../components/ui";
+import EstadoConfig from "../components/estado-config";
+import AtualizarPlaca from "../components/atualizar-placa";
+import SeletorDeDispositivo from "../components/seletor-dispositivo";
 import type { Dispositivo } from "../lib/tipos";
 
 /**
@@ -123,7 +126,7 @@ export default function Dispositivos() {
     await recarregar();
     Alert.alert(
       "Configuração salva",
-      "Gere o secrets.h no painel web e regrave a placa para valer no firmware.",
+      "A placa busca a configuração a cada minuto e aplica sozinha, reiniciando. Não precisa de cabo nem de regravar o firmware.",
     );
   }
 
@@ -148,6 +151,9 @@ export default function Dispositivos() {
       <Texto fraco tamanho={14}>
         Rede, credenciais e hardware. Mudou o roteador? Ajuste aqui.
       </Texto>
+
+      {/* Esta tela é empilhada, sem o cabeçalho das abas: o seletor vem junto. */}
+      <SeletorDeDispositivo />
 
       {!dispositivo ? (
         <Cartao>
@@ -222,9 +228,16 @@ export default function Dispositivos() {
             />
           </Cartao>
 
+          <EstadoConfig dispositivo={dispositivo} />
+
           <Botao variante="primario" onPress={() => setEditando(true)}>
             Configurar dispositivo
           </Botao>
+
+          <View style={{ gap: espaco.md }}>
+            <Titulo>Levar a mudança até a placa</Titulo>
+            <AtualizarPlaca dispositivo={dispositivo} />
+          </View>
         </>
       ) : (
         <>

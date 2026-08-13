@@ -70,6 +70,17 @@ export default function LayoutRaiz() {
               }}
             />
             <Stack.Screen
+              name="baixar"
+              options={{
+                headerShown: true,
+                title: "Baixar o app",
+                animation: "slide_from_right",
+                headerStyle: { backgroundColor: cores.superficie },
+                headerTintColor: cores.texto,
+                headerShadowVisible: false,
+              }}
+            />
+            <Stack.Screen
               name="versao"
               options={{
                 headerShown: true,

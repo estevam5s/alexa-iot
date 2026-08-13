@@ -2,7 +2,15 @@
 
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { AlertCircle, CheckCircle2, ExternalLink, Mic, Save, TriangleAlert } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ExternalLink,
+  FileText,
+  Mic,
+  Save,
+  TriangleAlert,
+} from "lucide-react";
 import { salvarSinric, type EstadoSinric } from "./acoes";
 import { Botao, Campo, Cartao, cn } from "@/components/ui";
 import type { Dispositivo } from "@/lib/tipos";
@@ -145,6 +153,15 @@ export default function CredenciaisSinric({
           <TriangleAlert size={13} className="mt-0.5 shrink-0 text-[var(--acento)]" />
           A placa busca a configuração a cada minuto e aplica sozinha, reiniciando. Não é
           preciso cabo nem regravar o firmware.
+        </p>
+        <p className="flex items-start gap-2 text-xs text-[var(--texto-fraco)]">
+          <FileText size={13} className="mt-0.5 shrink-0" />
+          <span>
+            Vai mudar de conta inteira, e não só uma chave? O roteiro completo está em{" "}
+            <code className="font-mono text-[11px]">docs/trocar-conta-sinric.md</code>, no
+            repositório: ele inclui o que fazer do lado da Alexa, que é a parte que o painel
+            não alcança.
+          </span>
         </p>
         <a
           href="https://portal.sinric.pro/credential/list"

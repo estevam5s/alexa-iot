@@ -5,8 +5,11 @@ import {
   ChevronDown,
   Cpu,
   Database,
+  KeyRound,
   Radio,
   ShieldCheck,
+  Timer,
+  UploadCloud,
 } from "lucide-react-native";
 import { espaco, raio, useTema } from "../lib/tema";
 import { Cartao, Texto } from "../components/ui";
@@ -61,6 +64,37 @@ const SECOES = [
     paragrafos: [
       "luz-completo é o principal para relé. cafeteira é o mesmo desenho em outra placa. luz-rgb troca o relé pela fita WS2812B e acrescenta cor e efeitos.",
       "diagnostico-rele não controla nada: varre os GPIOs para descobrir onde o fio está ligado quando o relé não responde.",
+      "O core do ESP32 está fixado na versão 2.0.17, não na 3.x, por espaço em disco. A SinricPro 4.x usa std::variant, que é C++17, então os scripts forçam -std=gnu++17.",
+    ],
+  },
+  {
+    titulo: "Por que quase nada pede cabo",
+    icone: UploadCloud,
+    paragrafos: [
+      "Rede Wi-Fi, credenciais do Sinric, broker, GPIO de saída e número de LEDs não vivem no firmware: ficam no banco. A placa consulta a cada minuto passando o token e a versão que tem, e se houver versão maior ela grava na memória interna e reinicia.",
+      "Campo em branco significa 'não informado', nunca 'apagar'. Isso importa na senha do Wi-Fi, que o formulário nunca recebe de volta preenchida.",
+      "Trocar de Wi-Fi tem rede de segurança: a rede nova entra em teste e, se a placa não conectar, ela volta para a anterior e marca a configuração como recusada. Uma senha errada não deixa a placa inalcançável.",
+      "O que ainda precisa de gravação é o código do firmware, e mesmo isso vai pela rede com o comando de OTA.",
+    ],
+  },
+  {
+    titulo: "Quanto tempo cada coisa leva",
+    icone: Timer,
+    paragrafos: [
+      "Comando pelo app em produção: cerca de um segundo, porque quem publica no broker é o servidor e não o celular.",
+      "Comando por voz: de um a três segundos, entre reconhecimento na Amazon, repasse ao Sinric e entrega pelo WebSocket.",
+      "Confirmação de volta na tela: até 2,5 segundos, que é o intervalo em que o firmware grava telemetria.",
+      "Agendamento: até 60 segundos do horário marcado, porque o cron do banco acorda a cada minuto. Configuração salva: também até 60 segundos.",
+    ],
+  },
+  {
+    titulo: "Trocar de conta do Sinric Pro",
+    icone: KeyRound,
+    paragrafos: [
+      "Mudam três valores: App Key e App Secret, que são da conta, e o Device ID, que é de cada aparelho. Os três são editáveis em Ajustes, sem mexer em arquivo, e a placa aplica sozinha.",
+      "Não muda nada em Wi-Fi, broker, Supabase, agendamentos, cenas, histórico ou firmware compilado.",
+      "Falta a parte que o painel não alcança: no aplicativo da Alexa, desative a skill do Sinric Pro, vincule de novo com o e-mail da conta nova e mande procurar dispositivos.",
+      "O roteiro completo, com os comandos e o que fazer quando dá errado, está em docs/trocar-conta-sinric.md no repositório.",
     ],
   },
 ];

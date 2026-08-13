@@ -41,6 +41,12 @@ export type Dispositivo = {
   mqtt_host: string;
   mqtt_porta: number;
   mqtt_usuario: string | null;
+
+  /** Versão salva no painel. Sobe a cada mudança de configuração. */
+  config_versao: number;
+  /** Última versão que a placa confirmou ter aplicado. */
+  config_aplicada: number | null;
+  config_aplicada_em: string | null;
 };
 
 export type Pino = {

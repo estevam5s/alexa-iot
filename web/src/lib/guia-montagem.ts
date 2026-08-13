@@ -364,3 +364,162 @@ export const SINTOMAS_TOMADA: SintomaGuia[] = [
       "Veja o sinal no painel: abaixo de -78 dBm a conexão fica instável. Caixa plástica em vez de metálica, e antena longe dos fios de força.",
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Onde comprar
+//
+// A dúvida mais cara do projeto é comprar a fita errada: as lojas vendem meia
+// dúzia de coisas com o mesmo nome comercial, e só uma delas faz o que este
+// firmware faz. Custa menos explicar aqui do que devolver depois.
+// ---------------------------------------------------------------------------
+
+export type OpcaoFita = {
+  id: "ws2812" | "monocromatica";
+  nome: string;
+  resumo: string;
+  /** Como aparece escrito no anúncio. É por isso que se procura. */
+  procurePor: string[];
+  preco: string;
+  vantagens: string[];
+  limites: string[];
+  recomendada: boolean;
+};
+
+export const OPCOES_FITA: OpcaoFita[] = [
+  {
+    id: "ws2812",
+    nome: "WS2812B 5V endereçável",
+    resumo:
+      "Cada LED tem um controlador dentro e obedece a um comando próprio. É a que o projeto usa para cor, brilho e efeitos.",
+    procurePor: [
+      "Fita WS2812B 5V 60 LEDs/m",
+      "Fita LED endereçável WS2812B IP30 1 metro",
+      "NeoPixel WS2812B 5V",
+    ],
+    preco: "R$ 45 a R$ 90 o metro com 60 LEDs, dependendo da loja e da vedação",
+    vantagens: [
+      "Cor livre, brilho e efeitos: o arco-íris e o respiro do firmware só existem com ela.",
+      "Um fio de dados só. Não precisa de relé nem de driver para acender.",
+      "Corta a cada LED, então dá para ajustar o tamanho exato do móvel.",
+    ],
+    limites: [
+      "Puxa muita corrente: 60 LEDs no branco pleno chegam a 3,6 A. Precisa de fonte 5V de 3 A ou mais.",
+      "Cinco volts caem ao longo do fio. Acima de 2 m, injete alimentação também na outra ponta.",
+      "Não aceita ser alimentada pelo pino 5V do ESP32.",
+    ],
+    recomendada: true,
+  },
+  {
+    id: "monocromatica",
+    nome: "Fita 5050 12V de cor única",
+    resumo:
+      "A fita comum de vitrine e sanca. Acende inteira, na cor que você comprou, e quem liga e desliga é o relé.",
+    procurePor: [
+      "Fita LED 5050 12V branco frio rolo 5 metros",
+      "Fita LED 12V IP65 300 LEDs",
+    ],
+    preco: "R$ 35 a R$ 70 o rolo de 5 m, mais a fonte de 12V",
+    vantagens: [
+      "Barata por metro e fácil de achar em qualquer loja de material elétrico.",
+      "Aguenta trechos longos sem queda de brilho perceptível.",
+      "É a montagem certa para aprender relé, que é o mesmo circuito da cafeteira.",
+    ],
+    limites: [
+      "Sem cor e sem efeito: só liga e desliga.",
+      "Precisa do módulo relé e de uma fonte de 12V dimensionada.",
+      "Cinco metros de 5050 puxam cerca de 70 W, o que pede fonte de 12V 7A.",
+    ],
+    recomendada: false,
+  },
+];
+
+export type Loja = {
+  nome: string;
+  tipo: "nacional" | "marketplace" | "importado";
+  busca: string;
+  nota: string;
+};
+
+/**
+ * Links de busca, não de produto: anúncio individual sai do ar, a busca não.
+ * As lojas nacionais custam mais caro e entregam em dias; o AliExpress custa
+ * metade e leva semanas, quando não para na alfândega.
+ */
+export const LOJAS_FITA: Loja[] = [
+  {
+    nome: "FilipeFlop",
+    tipo: "nacional",
+    busca: "https://www.filipeflop.com/?s=ws2812b",
+    nota: "Descrição técnica correta e suporte que entende o produto. Costuma ser a mais cara.",
+  },
+  {
+    nome: "Eletrogate",
+    tipo: "nacional",
+    busca: "https://www.eletrogate.com/busca?busca=ws2812b",
+    nota: "Bom meio-termo de preço e prazo. Tem também o resistor e o capacitor da lista.",
+  },
+  {
+    nome: "Usinainfo",
+    tipo: "nacional",
+    busca: "https://www.usinainfo.com.br/busca?busca=ws2812b",
+    nota: "Costuma ter a fita em metro avulso, sem precisar comprar o rolo fechado.",
+  },
+  {
+    nome: "Baú da Eletrônica",
+    tipo: "nacional",
+    busca: "https://www.baudaeletronica.com.br/catalogsearch/result/?q=ws2812b",
+    nota: "Boa para fechar a lista inteira num pedido só, incluindo fonte e jumpers.",
+  },
+  {
+    nome: "Mercado Livre",
+    tipo: "marketplace",
+    busca: "https://lista.mercadolivre.com.br/ws2812b-5v",
+    nota: "Mais barato e chega rápido, mas confira a reputação e se o anúncio diz WS2812B e 5V.",
+  },
+  {
+    nome: "Amazon",
+    tipo: "marketplace",
+    busca: "https://www.amazon.com.br/s?k=fita+led+ws2812b+5v",
+    nota: "Devolução simples, o que ajuda se a fita vier com LED queimado de fábrica.",
+  },
+  {
+    nome: "AliExpress",
+    tipo: "importado",
+    busca: "https://pt.aliexpress.com/w/wholesale-ws2812b-5v.html",
+    nota: "Metade do preço e três a seis semanas de espera. Vale se não tiver pressa.",
+  },
+];
+
+/** O que separa a fita certa da que vai chegar e não servir. */
+export const CONFERIR_ANTES_DE_COMPRAR = [
+  {
+    titulo: "Diz WS2812B e 5V, não 12V",
+    texto:
+      "Existe WS2815 de 12V, parecida e incompatível com a fiação deste guia. Se o anúncio diz apenas 'RGB 12V', é fita comum: acende inteira numa cor e precisa de controlador, não do ESP32.",
+  },
+  {
+    titulo: "Densidade de 60 LEDs por metro",
+    texto:
+      "Existem de 30, 60, 100 e 144. A de 60 é o equilíbrio entre luz contínua e consumo. Quanto maior a densidade, mais corrente e mais calor.",
+  },
+  {
+    titulo: "IP30 para dentro de casa",
+    texto:
+      "IP30 é a fita nua e é a mais fácil de soldar. IP65 vem com silicone contra respingo e IP67 é selada; as duas custam mais e dificultam a emenda. Só compre vedada se for para área molhada.",
+  },
+  {
+    titulo: "Branca ou preta é só estética",
+    texto:
+      "A cor da placa da fita não muda nada elétrico. Branca some em parede clara, preta some em móvel escuro.",
+  },
+  {
+    titulo: "Compre a fonte junto",
+    texto:
+      "Fonte de 5V 3A com plugue P4, ou 5A se for usar mais de um metro. Carregador de celular não serve: entrega pouca corrente e alguns nem mantêm 5V sob carga.",
+  },
+  {
+    titulo: "Um metro já basta para a banca",
+    texto:
+      "Sessenta LEDs demonstram todos os efeitos do projeto. Comprar o rolo de 5 m só faz sentido se o destino final já estiver definido.",
+  },
+];

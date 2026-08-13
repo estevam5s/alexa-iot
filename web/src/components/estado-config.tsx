@@ -92,7 +92,8 @@ export default function EstadoConfig({ dispositivo }: { dispositivo: Dispositivo
         <p className="flex items-start gap-2 border-t border-[var(--borda)] pt-2 text-xs text-[var(--texto-fraco)]">
           <TriangleAlert size={12} className="mt-0.5 shrink-0" />
           Se a rede Wi-Fi nova estiver errada, a placa volta sozinha para a anterior e
-          continua alcançável. Só o pino do relé e a troca de firmware ainda pedem cabo.
+          continua alcançável. Só a troca do código do firmware fica de fora, e mesmo ela vai
+          pela rede: veja em Ligação.
         </p>
       )}
     </div>

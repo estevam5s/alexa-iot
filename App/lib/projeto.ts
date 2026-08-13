@@ -3,8 +3,8 @@
  * Ficam num arquivo só para não haver duas verdades sobre o que está pronto.
  */
 
-export const VERSAO = "1.4.0";
-export const ATUALIZADO_EM = "2026-08-12";
+export const VERSAO = "1.5.0";
+export const ATUALIZADO_EM = "2026-08-13";
 
 export type Componente = {
   nome: string;
@@ -30,6 +30,21 @@ export type Mudanca = {
 };
 
 export const HISTORICO: Mudanca[] = [
+  {
+    versao: "1.5.0",
+    data: "2026-08-13",
+    itens: [
+      "Maquete 3D interativa na tela de ligação, com passeio ligação por ligação",
+      "Foto da montagem da cafeteira, que antes não tinha nenhuma",
+      "Guia de compra da fita: qual modelo, onde comprar e o que conferir no anúncio",
+      "Rota de download do aplicativo, com o APK do Android e o estado do desktop",
+      "Gravação de firmware pela rede, sem cabo, com o comando pronto por aparelho",
+      "Roteiro de troca de conta do Sinric Pro, guardado por precaução",
+      "Documentação com arquitetura, latências, API, variáveis e glossário",
+      "Correção: o menu do celular abria preso na faixa do cabeçalho e vinha vazio",
+      "Correção: o aplicativo enxergava só o primeiro aparelho e ignorava a cafeteira",
+    ],
+  },
   {
     versao: "1.4.0",
     data: "2026-08-12",

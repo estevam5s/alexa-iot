@@ -2,17 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   AlertTriangle,
+  Box,
   Cable,
   CircuitBoard,
   Info,
   Package,
+  ShoppingCart,
   Terminal,
+  UploadCloud,
   Wrench,
   Zap,
 } from "lucide-react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { Cartao, Selo, TituloSecao, Vazio } from "@/components/ui";
 import DiagramaLigacao from "@/components/diagrama";
+import Maquete from "@/components/maquete";
+import OndeComprar from "@/components/onde-comprar";
+import AtualizarPlaca from "@/components/atualizar-placa";
 import { Comando, FotoMontagem, Passo, Sintoma } from "@/components/montagem";
 import SeletorDeDispositivo from "@/components/seletor-dispositivo";
 import {
@@ -116,22 +122,32 @@ export default async function PaginaHardware({
       )}
 
       {/* ------------------------------------------------ visão geral */}
-      {!naRede && (
       <section>
         <TituloSecao>Como o circuito fica montado</TituloSecao>
         <Cartao>
           <FotoMontagem
-            src={ehFita ? "/setup-ws2812.jpg" : "/setup-rele.jpg"}
+            src={
+              ehFita
+                ? "/setup-ws2812.jpg"
+                : naRede
+                  ? "/setup-cafeteira.jpg"
+                  : "/setup-rele.jpg"
+            }
             alt={
               ehFita
                 ? "Montagem completa: Alexa, ESP32 na protoboard, resistor de 330 ohm, fita WS2812B e fonte de 5V"
-                : "Montagem completa: Alexa, ESP32, módulo relé, fonte de 12V e fita de LED"
+                : naRede
+                  ? "Montagem completa: Alexa, ESP32, módulo relé chaveando a fase e cafeteira ligada na tomada"
+                  : "Montagem completa: Alexa, ESP32, módulo relé, fonte de 12V e fita de LED"
             }
-            legenda="Clique para ampliar e ler as etiquetas de cada ligação."
+            legenda={
+              naRede
+                ? "Clique para ampliar. Repare que só o fio de fase passa pelo relé: neutro e terra vão direto para a cafeteira."
+                : "Clique para ampliar e ler as etiquetas de cada ligação."
+            }
           />
         </Cartao>
       </section>
-      )}
 
       {/* ------------------------------------------------ materiais */}
       <section>
@@ -164,6 +180,43 @@ export default async function PaginaHardware({
           ))}
         </div>
       </section>
+
+      {/* ------------------------------------------------ maquete 3D */}
+      <section>
+        <TituloSecao
+          acao={
+            <span className="text-xs text-[var(--texto-fraco)]">
+              arraste para girar, role para aproximar
+            </span>
+          }
+        >
+          <span className="flex items-center gap-1.5">
+            <Box size={13} />
+            Maquete 3D, ligação por ligação
+          </span>
+        </TituloSecao>
+        <Cartao>
+          <p className="mb-4 text-sm text-[var(--texto-fraco)]">
+            O diagrama abaixo mostra o esquema; aqui você vê o objeto. Gire a cena para
+            conferir em que borne cada fio entra de verdade e use a lista para isolar uma
+            ligação de cada vez.
+          </p>
+          <Maquete saida={dispositivo.saida} carga={dispositivo.carga} />
+        </Cartao>
+      </section>
+
+      {/* ------------------------------------------------ onde comprar */}
+      {!naRede && (
+        <section>
+          <TituloSecao>
+            <span className="flex items-center gap-1.5">
+              <ShoppingCart size={13} />
+              Qual fita comprar, e onde
+            </span>
+          </TituloSecao>
+          <OndeComprar saida={dispositivo.saida} />
+        </section>
+      )}
 
       {/* ------------------------------------------------ diagrama */}
       <section>
@@ -256,6 +309,17 @@ export default async function PaginaHardware({
             </Cartao>
           ))}
         </div>
+      </section>
+
+      {/* ------------------------------------------------ atualizar a placa */}
+      <section>
+        <TituloSecao>
+          <span className="flex items-center gap-1.5">
+            <UploadCloud size={13} />
+            Mudei a configuração: preciso regravar a placa?
+          </span>
+        </TituloSecao>
+        <AtualizarPlaca dispositivo={dispositivo} />
       </section>
 
       {/* ------------------------------------------------ comandos úteis */}

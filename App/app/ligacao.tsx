@@ -1,13 +1,14 @@
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AlertTriangle, Cable, CircuitBoard, Info, Zap } from "lucide-react-native";
 import { usePinos } from "../lib/dados";
-import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
 import { useDispositivo } from "../lib/dispositivo";
 import { espaco, raio, useTema } from "../lib/tema";
 import { Cartao, Carregando, Selo, Texto, Titulo, Vazio } from "../components/ui";
-import type { Dispositivo, Pino } from "../lib/tipos";
+import SeletorDeDispositivo from "../components/seletor-dispositivo";
+import AtualizarPlaca from "../components/atualizar-placa";
+import OndeComprar from "../components/onde-comprar";
+import type { Pino } from "../lib/tipos";
 
 const ROTULO_TIPO: Record<Pino["tipo"], string> = {
   sinal: "sinal",
@@ -42,22 +43,10 @@ const AVISOS_FITA = [
 export default function Hardware() {
   const { cores } = useTema();
   const insets = useSafeAreaInsets();
-  const { dispositivo: principal, carregando } = useDispositivo();
-
-  // A tela de ligação é a única que faz sentido ver de outro aparelho sem
-  // trocar o aparelho ativo do app inteiro: aqui a escolha é local.
-  const [todos, setTodos] = useState<Dispositivo[]>([]);
-  const [escolhido, setEscolhido] = useState<string | null>(null);
-
-  useEffect(() => {
-    supabase
-      .from("devices")
-      .select("*")
-      .order("criado_em")
-      .then(({ data }) => setTodos((data as Dispositivo[]) ?? []));
-  }, []);
-
-  const dispositivo = todos.find((d) => d.id === escolhido) ?? principal;
+  // A lista vem do provedor, que já a mantém atualizada por Realtime. Antes
+  // esta tela consultava por conta própria e tinha o próprio seletor, então
+  // trocar de aparelho aqui não valia para o resto do app.
+  const { dispositivo, carregando } = useDispositivo();
   const { pinos } = usePinos(dispositivo?.id, dispositivo?.saida);
 
   if (carregando) return <Carregando />;
@@ -84,31 +73,7 @@ export default function Hardware() {
           : "Nenhum dispositivo"}
       </Texto>
 
-      {todos.length > 1 && (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: espaco.sm }}>
-          {todos.map((d) => {
-            const ativo = d.id === dispositivo?.id;
-            return (
-              <Pressable
-                key={d.id}
-                onPress={() => setEscolhido(d.id)}
-                style={{
-                  paddingHorizontal: espaco.md,
-                  paddingVertical: espaco.sm,
-                  borderRadius: raio.md,
-                  borderWidth: StyleSheet.hairlineWidth * 2,
-                  borderColor: ativo ? cores.acento : cores.borda,
-                  backgroundColor: ativo ? `${cores.acento}14` : "transparent",
-                }}
-              >
-                <Texto tamanho={13} peso={ativo ? "600" : "400"}>
-                  {d.nome}
-                </Texto>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
+      <SeletorDeDispositivo />
 
       {!dispositivo ? (
         <Cartao>
@@ -215,6 +180,18 @@ export default function Hardware() {
               ))}
             </Cartao>
           </View>
+
+          <View style={{ gap: espaco.md }}>
+            <Titulo>Mudei a configuração: preciso regravar?</Titulo>
+            <AtualizarPlaca dispositivo={dispositivo} />
+          </View>
+
+          {!naRede && (
+            <View style={{ gap: espaco.md }}>
+              <Titulo>Qual fita comprar, e onde</Titulo>
+              <OndeComprar saida={dispositivo.saida} />
+            </View>
+          )}
         </>
       )}
     </ScrollView>

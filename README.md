@@ -28,7 +28,8 @@ histórico, telemetria e agendamentos que rodam sozinhos.
 [Painel ao vivo](https://iot-fita-led.vercel.app) ·
 [Guia de montagem](docs/hardware.md) ·
 [Comandos de voz](docs/alexa.md) ·
-[Broker MQTT](docs/mqtt.md)
+[Broker MQTT](docs/mqtt.md) ·
+[Trocar de conta Sinric](docs/trocar-conta-sinric.md)
 
 </div>
 
@@ -48,10 +49,13 @@ Nada disso exige abrir porta no roteador: quem inicia toda conexão é a placa.
 
 ## Como fica montado
 
-| Com módulo relé | Com fita WS2812B |
-|---|---|
-| <img src="docs/img/setup-rele.jpg" alt="Montagem com relé"> | <img src="docs/img/setup-ws2812.jpg" alt="Montagem com fita endereçável"> |
-| Liga e desliga uma fita comum de 12V. | Cor, brilho e efeitos por LED, em 5V. |
+| Com módulo relé | Com fita WS2812B | Cafeteira, na rede elétrica |
+|---|---|---|
+| <img src="docs/img/setup-rele.jpg" alt="Montagem com relé"> | <img src="docs/img/setup-ws2812.jpg" alt="Montagem com fita endereçável"> | <img src="docs/img/setup-cafeteira.jpg" alt="Relé chaveando a fase de uma tomada para a cafeteira"> |
+| Liga e desliga uma fita comum de 12V. | Cor, brilho e efeitos por LED, em 5V. | Só a fase passa pelo relé; neutro e terra vão direto. |
+
+O painel traz as três montagens em **maquete 3D**, girável, com o passeio de
+uma ligação por vez: em **Ligação**, logo acima do diagrama elétrico.
 
 ## Estado do projeto
 
@@ -85,6 +89,7 @@ scripts/                setup, wifi, compilar, gravar, monitor, boot, sinric, su
 docs/hardware.md        fiação, dimensionamento da fonte e cuidados
 docs/alexa.md           os três caminhos para ligar a Alexa, com prós e contras
 docs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás
+docs/trocar-conta-sinric.md  roteiro para migrar de conta do Sinric Pro e da Amazon
 ```
 
 ## Como rodar
@@ -96,8 +101,18 @@ docs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrá
 ./scripts/wifi.sh                  # grava SSID e senha nos arquivos de secrets
 ./scripts/gravar.sh completo       # relé
 ./scripts/gravar.sh rgb            # fita WS2812B endereçável
+./scripts/gravar.sh cafeteira      # a segunda placa
+./scripts/gravar.sh completo ota 192.168.0.50   # pela rede, sem cabo
 python3 scripts/boot.py            # reseta a placa e mostra o boot com tempos
 node scripts/testar-rele.mjs       # alterna o relé para você ouvir o clique
+```
+
+Com duas placas ligadas ao mesmo computador, o script se recusa a adivinhar qual
+é. Diga a porta:
+
+```bash
+ls /dev/cu.usbserial-*
+PORTA=/dev/cu.usbserial-10 ./scripts/gravar.sh cafeteira
 ```
 
 Depois de trocar de firmware, ajuste o tipo de saída em **Ajustes** no painel.
@@ -399,19 +414,25 @@ funciona.
 |---|---|
 | Cor, brilho, efeito | não, é instantâneo pelo MQTT |
 | Wi-Fi, Sinric, broker, GPIO, número de LEDs | não, chega em até um minuto |
-| Firmware novo, com código diferente | não, dá para usar OTA na mesma rede |
+| Firmware novo, com código diferente | não, se a placa estiver ligada e na mesma rede |
 | Trocar entre firmwares diferentes | sim, uma vez |
 | Placa nova, primeira gravação | sim |
 
-Para atualizar o código pela rede, sem cabo, o firmware já expõe OTA. Na mesma
-rede da placa:
+Para atualizar o código pela rede, sem cabo, o script grava por OTA. O IP
+aparece no painel, no cartão do aparelho:
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32 --upload \
-  --port luz-esp32.local firmware/luz-completo
+./scripts/gravar.sh completo ota 192.168.0.50
+./scripts/gravar.sh rgb ota 192.168.1.111
+./scripts/gravar.sh cafeteira ota 192.168.1.120
 ```
 
-A senha do OTA está em `SENHA_OTA`, no próprio firmware.
+Ele compila e envia com o `espota.py` do core, lendo a senha do OTA do próprio
+`.ino` para não haver duas cópias do valor. Quem recebe é o firmware que já está
+rodando, então uma placa travada ou fora da rede só aceita cabo.
+
+O painel monta esse comando pronto para cada aparelho, em **Ligação → Mudei a
+configuração: preciso regravar a placa?**
 
 ## Repositório e deploy
 

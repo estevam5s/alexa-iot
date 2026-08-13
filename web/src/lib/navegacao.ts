@@ -3,6 +3,7 @@ import {
   Cable,
   CalendarClock,
   Cpu,
+  Download,
   Info,
   LayoutDashboard,
   Mic,
@@ -91,6 +92,12 @@ export const GRUPOS_NAV: GrupoNav[] = [
         rotulo: "Documentação",
         icone: BookOpen,
         descricao: "Como tudo funciona",
+      },
+      {
+        href: "/baixar",
+        rotulo: "Baixar o app",
+        icone: Download,
+        descricao: "APK do Android e desktop",
       },
       {
         href: "/versao",

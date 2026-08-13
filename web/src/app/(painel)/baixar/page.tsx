@@ -1,0 +1,176 @@
+import type { Metadata } from "next";
+import {
+  Apple,
+  Check,
+  Clock,
+  Download,
+  ExternalLink,
+  Monitor,
+  QrCode,
+  Smartphone,
+  TriangleAlert,
+} from "lucide-react";
+import { Cartao, Selo, TituloSecao } from "@/components/ui";
+import { Comando } from "@/components/montagem";
+import { PASSOS_APK, PLATAFORMAS, type Plataforma } from "@/lib/downloads";
+
+export const metadata: Metadata = { title: "Baixar o app" };
+
+const ICONES: Record<string, typeof Smartphone> = {
+  android: Smartphone,
+  "expo-go": QrCode,
+  ios: Apple,
+  desktop: Monitor,
+};
+
+function CartaoPlataforma({ p }: { p: Plataforma }) {
+  const Icone = ICONES[p.id] ?? Download;
+  const disponivel = p.estado === "disponivel";
+
+  return (
+    <Cartao
+      className={
+        disponivel ? "flex flex-col gap-3" : "flex flex-col gap-3 opacity-70"
+      }
+    >
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex items-center gap-2.5">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[var(--superficie-2)]">
+            <Icone size={17} className={disponivel ? "text-[var(--acento)]" : undefined} />
+          </span>
+          <span>
+            <span className="block font-semibold">{p.nome}</span>
+            <span className="block text-sm text-[var(--texto-fraco)]">{p.detalhe}</span>
+          </span>
+        </span>
+
+        {p.estado === "disponivel" && (
+          <Selo cor="aceso">
+            <Check size={11} />
+            disponível
+          </Selo>
+        )}
+        {p.estado === "em-breve" && (
+          <Selo cor="alerta">
+            <Clock size={11} />
+            em breve
+          </Selo>
+        )}
+        {p.estado === "indisponivel" && <Selo>ainda não</Selo>}
+      </div>
+
+      {(p.versao || p.tamanho) && (
+        <p className="text-[13px] text-[var(--texto-fraco)]">
+          {p.versao && <>versão {p.versao}</>}
+          {p.versao && p.tamanho && " · "}
+          {p.tamanho}
+        </p>
+      )}
+
+      {p.observacao && (
+        <p className="text-[13px] text-[var(--texto-fraco)]">{p.observacao}</p>
+      )}
+
+      <div className="mt-auto flex flex-wrap gap-2 pt-1">
+        {p.link ? (
+          <a
+            href={p.link}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--texto)] bg-[var(--texto)] px-3.5 py-2 text-sm font-medium text-[var(--fundo)] transition-opacity hover:opacity-90"
+          >
+            <Download size={15} />
+            {p.id === "expo-go" ? "Abrir o Expo Go" : "Baixar"}
+          </a>
+        ) : (
+          <span
+            aria-disabled
+            className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-[var(--borda)] px-3.5 py-2 text-sm font-medium text-[var(--texto-fraco)]"
+          >
+            <Download size={15} />
+            Indisponível
+          </span>
+        )}
+
+        {p.linkSecundario && (
+          <a
+            href={p.linkSecundario.href}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--borda)] px-3.5 py-2 text-sm transition-colors hover:border-[var(--texto-fraco)]"
+          >
+            <ExternalLink size={14} />
+            {p.linkSecundario.rotulo}
+          </a>
+        )}
+      </div>
+    </Cartao>
+  );
+}
+
+export default function PaginaBaixar() {
+  return (
+    <div className="space-y-10">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Baixar o aplicativo</h1>
+        <p className="mt-1 text-sm text-[var(--texto-fraco)]">
+          A mesma conta do painel, os mesmos aparelhos. O app serve para controlar de fora de
+          casa sem abrir o navegador; tudo o que ele faz o painel também faz.
+        </p>
+      </div>
+
+      <section>
+        <TituloSecao>Escolha a plataforma</TituloSecao>
+        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+          {PLATAFORMAS.map((p) => (
+            <CartaoPlataforma key={p.id} p={p} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <TituloSecao>Instalando o APK no Android</TituloSecao>
+        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+          {PASSOS_APK.map((passo, i) => (
+            <Cartao key={passo.titulo}>
+              <span className="mb-2 grid size-6 place-items-center rounded-full bg-[var(--superficie-2)] text-xs font-semibold tabular-nums">
+                {i + 1}
+              </span>
+              <p className="text-sm font-medium">{passo.titulo}</p>
+              <p className="mt-1 text-[13px] text-[var(--texto-fraco)]">{passo.texto}</p>
+            </Cartao>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <TituloSecao>Rodar direto do código</TituloSecao>
+        <Cartao className="space-y-4">
+          <p className="text-sm text-[var(--texto-fraco)]">
+            É o caminho para testar no iPhone e para desenvolver. Instale o Expo Go da loja,
+            rode o servidor e aponte a câmera para o QR code que aparece no terminal. O celular
+            e o computador precisam estar na mesma rede.
+          </p>
+          <Comando>{`cd App && npm install && npm start`}</Comando>
+          <p className="text-sm text-[var(--texto-fraco)]">
+            O projeto está no SDK 54, que é a versão que o Expo Go publicado nas lojas aceita
+            hoje. Subir de SDK antes do Expo Go acompanhar quebra o teste no celular.
+          </p>
+        </Cartao>
+      </section>
+
+      <Cartao className="border-[var(--borda)]">
+        <p className="flex items-start gap-2 text-sm text-[var(--texto-fraco)]">
+          <TriangleAlert size={15} className="mt-0.5 shrink-0 text-[var(--acento)]" />
+          <span>
+            O link do arquivo .apk vem da Expo e expira em 30 dias. O botão principal abre a
+            página do build, que não expira e traz o QR code para instalar direto no celular.
+            Se os dois falharem, gere um APK novo com{" "}
+            <code className="font-mono text-[12px]">
+              npx eas-cli build --platform android --profile preview
+            </code>
+            .
+          </span>
+        </p>
+      </Cartao>
+    </div>
+  );
+}
