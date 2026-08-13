@@ -1,7 +1,7 @@
 import { Linking, Pressable, View } from "react-native";
 import { Check, CircleAlert, ExternalLink, Star } from "lucide-react-native";
 import { CONFERIR_ANTES_DE_COMPRAR, LOJAS_FITA, OPCOES_FITA } from "../lib/compra";
-import { espaco, raio, useTema } from "../lib/tema";
+import { espaco, MONO, raio, useTema } from "../lib/tema";
 import { Cartao, Selo, Texto } from "./ui";
 
 /**
@@ -73,7 +73,7 @@ export default function OndeComprar({ saida }: { saida: "rele" | "ws2812" }) {
               PROCURE POR
             </Texto>
             {o.procurePor.map((t) => (
-              <Texto key={t} tamanho={12} selectable style={{ fontFamily: "Menlo" }}>
+              <Texto key={t} tamanho={12} selectable style={{ fontFamily: MONO }}>
                 {t}
               </Texto>
             ))}

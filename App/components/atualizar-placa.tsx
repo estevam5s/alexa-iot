@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { Cloud, Info, Usb, Wifi } from "lucide-react-native";
-import { espaco, raio, useTema } from "../lib/tema";
+import { espaco, MONO, raio, useTema } from "../lib/tema";
 import { Cartao, Texto } from "./ui";
 import type { Dispositivo } from "../lib/tipos";
 
@@ -38,7 +38,7 @@ function Comando({ children }: { children: string }) {
         paddingVertical: espaco.sm,
       }}
     >
-      <Texto tamanho={12} style={{ fontFamily: "Menlo" }} selectable>
+      <Texto tamanho={12} style={{ fontFamily: MONO }} selectable>
         {children}
       </Texto>
     </View>

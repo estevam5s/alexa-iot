@@ -1,4 +1,4 @@
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 
 /**
  * Mesma paleta do painel web: neutro quente com acento âmbar. O acento aparece
@@ -53,3 +53,11 @@ export const raio = {
   lg: 14,
   cheio: 999,
 } as const;
+
+/**
+ * Fonte monoespaçada de cada plataforma.
+ *
+ * "Menlo" só existe no iOS: no Android o nome não resolve e o texto cai numa
+ * fonte proporcional, desalinhando comando e tópico MQTT.
+ */
+export const MONO = Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" });
