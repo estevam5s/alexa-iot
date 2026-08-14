@@ -26,6 +26,7 @@ import {
   MATERIAIS_WS2812,
   PASSOS_RELE,
   PASSOS_TOMADA,
+  PASSOS_WS2811,
   PASSOS_WS2812,
   SINTOMAS_RELE,
   SINTOMAS_TOMADA,
@@ -114,7 +115,13 @@ export default function Ligacao() {
     : naRede
       ? MATERIAIS_TOMADA
       : MATERIAIS_RELE;
-  const passos = ehFita ? PASSOS_WS2812 : naRede ? PASSOS_TOMADA : PASSOS_RELE;
+  const passos = ehFita
+    ? dispositivo.chip_fita === "ws2811"
+      ? PASSOS_WS2811
+      : PASSOS_WS2812
+    : naRede
+      ? PASSOS_TOMADA
+      : PASSOS_RELE;
   const sintomas = ehFita ? SINTOMAS_WS2812 : naRede ? SINTOMAS_TOMADA : SINTOMAS_RELE;
 
   return (
@@ -146,11 +153,19 @@ export default function Ligacao() {
         <Cartao>
           <FotoMontagem
             src={
-              ehFita ? "/setup-ws2812.jpg" : naRede ? "/setup-cafeteira.jpg" : "/setup-rele.jpg"
+              ehFita
+                ? dispositivo.chip_fita === "ws2811"
+                  ? "/ligacao-ws2811.jpg"
+                  : "/setup-ws2812.jpg"
+                : naRede
+                  ? "/setup-cafeteira.jpg"
+                  : "/setup-rele.jpg"
             }
             alt={
               ehFita
-                ? "Montagem completa: Alexa, ESP32 na protoboard, resistor de 330 ohm, fita WS2812B e fonte de 5V"
+                ? dispositivo.chip_fita === "ws2811"
+                  ? "Diagrama passo a passo: fonte de 12V, adaptador P4, protoboard, resistor de 330 ohm, ESP32 e fita WS2811"
+                  : "Montagem completa: Alexa, ESP32 na protoboard, resistor de 330 ohm, fita WS2812B e fonte de 5V"
                 : naRede
                   ? "Montagem completa: Alexa, ESP32, módulo relé chaveando a fase e cafeteira ligada na tomada"
                   : "Montagem completa: Alexa, ESP32, módulo relé, fonte de 12V e fita de LED"
@@ -158,7 +173,9 @@ export default function Ligacao() {
             legenda={
               naRede
                 ? "Clique para ampliar. Repare que só o fio de fase passa pelo relé: neutro e terra vão direto para a cafeteira."
-                : "Clique para ampliar e ler as etiquetas de cada ligação."
+                : ehFita && dispositivo.chip_fita === "ws2811"
+                  ? "Clique para ampliar. Os números são a ordem de montagem, e a fonte só entra na tomada no último."
+                  : "Clique para ampliar e ler as etiquetas de cada ligação."
             }
           />
         </Cartao>

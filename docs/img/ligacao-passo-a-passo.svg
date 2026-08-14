@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1260" width="1680" height="1260" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="pt" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 z" fill="#a39d90"/>
+    </marker>
+  </defs>
+
+  <rect width="1680" height="1260" fill="#100f0d"/>
+
+  <text x="56" y="58" font-size="29" font-weight="700" fill="#f2f0ec">Ligando a fita no ESP32, passo a passo</text>
+  <text x="56" y="88" font-size="16" fill="#a39d90">Sete ligações. Faça na ordem dos números, com a fonte desligada da tomada até o passo 7.</text>
+
+  <!-- ============================================================ FONTE -->
+  <rect x="56" y="168" width="140" height="86" rx="8" fill="#141416" stroke="#3a3a3e" stroke-width="1.5"/>
+  <text x="126" y="204" text-anchor="middle" font-size="14" font-weight="700" fill="#f2f0ec">Fonte 12V</text>
+  <text x="126" y="224" text-anchor="middle" font-size="13" fill="#a39d90">5A</text>
+  <text x="126" y="243" text-anchor="middle" font-size="11" fill="#f5a524">comprar</text>
+  <!-- cabo + plugue P4 macho -->
+  <path d="M196,211 L232,211" stroke="#1a1815" stroke-width="7"/>
+  <rect x="232" y="202" width="26" height="18" rx="4" fill="#2a2723" stroke="#5c574e"/>
+
+  <!-- ================================================== ADAPTADOR P4 -->
+  <rect x="272" y="164" width="184" height="94" rx="8" fill="#1a1815" stroke="#f5a524" stroke-width="2"/>
+  <text x="364" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#f5a524">Adaptador P4 fêmea com borne</text>
+  <!-- entrada P4 -->
+  <rect x="272" y="196" width="26" height="30" rx="5" fill="#2a2723" stroke="#5c574e"/>
+  <!-- bornes -->
+  <rect x="360" y="180" width="80" height="30" rx="4" fill="#1f7a34" stroke="#2a2723"/>
+  <circle cx="400" cy="195" r="7" fill="#b8b8b8"/>
+  <text x="352" y="200" text-anchor="end" font-size="15" font-weight="700" fill="#dc2626">+</text>
+  <rect x="360" y="216" width="80" height="30" rx="4" fill="#1f7a34" stroke="#2a2723"/>
+  <circle cx="400" cy="231" r="7" fill="#b8b8b8"/>
+  <text x="352" y="237" text-anchor="end" font-size="17" font-weight="700" fill="#a39d90">−</text>
+
+  <circle cx="248" cy="146" r="15" fill="#f5a524"/>
+  <text x="248" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#100f0d">1</text>
+
+  <!-- ================================================== PROTOBOARD -->
+  <rect x="536" y="150" width="640" height="176" rx="10" fill="#e8e6e1" stroke="#a39d90" stroke-width="1.5"/>
+  <text x="856" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#a39d90">PROTOBOARD  ·  onde os fios se encontram</text>
+  <text x="856" y="352" text-anchor="middle" font-size="12.5" fill="#a39d90">tudo que entra na mesma trilha fica ligado entre si: é assim que um fio vira três</text>
+
+  <!-- trilha + -->
+  <line x1="556" y1="176" x2="1156" y2="176" stroke="#dc2626" stroke-width="2"/>
+  <text x="546" y="196" text-anchor="end" font-size="15" font-weight="700" fill="#dc2626">+</text>
+  <g fill="#8a8578">
+    <circle cx="576" cy="192" r="3.6"/><circle cx="606" cy="192" r="3.6"/><circle cx="636" cy="192" r="3.6"/>
+    <circle cx="666" cy="192" r="3.6"/><circle cx="696" cy="192" r="3.6"/><circle cx="726" cy="192" r="3.6"/>
+    <circle cx="756" cy="192" r="3.6"/><circle cx="786" cy="192" r="3.6"/><circle cx="816" cy="192" r="3.6"/>
+    <circle cx="846" cy="192" r="3.6"/><circle cx="876" cy="192" r="3.6"/><circle cx="906" cy="192" r="3.6"/>
+    <circle cx="936" cy="192" r="3.6"/><circle cx="966" cy="192" r="3.6"/><circle cx="996" cy="192" r="3.6"/>
+    <circle cx="1026" cy="192" r="3.6"/><circle cx="1056" cy="192" r="3.6"/><circle cx="1086" cy="192" r="3.6"/>
+    <circle cx="1116" cy="192" r="3.6"/><circle cx="1146" cy="192" r="3.6"/>
+  </g>
+
+  <!-- trilha − -->
+  <line x1="556" y1="232" x2="1156" y2="232" stroke="#4a4a4a" stroke-width="2"/>
+  <text x="546" y="252" text-anchor="end" font-size="17" font-weight="700" fill="#4a4a4a">−</text>
+  <g fill="#8a8578">
+    <circle cx="576" cy="248" r="3.6"/><circle cx="606" cy="248" r="3.6"/><circle cx="636" cy="248" r="3.6"/>
+    <circle cx="666" cy="248" r="3.6"/><circle cx="696" cy="248" r="3.6"/><circle cx="726" cy="248" r="3.6"/>
+    <circle cx="756" cy="248" r="3.6"/><circle cx="786" cy="248" r="3.6"/><circle cx="816" cy="248" r="3.6"/>
+    <circle cx="846" cy="248" r="3.6"/><circle cx="876" cy="248" r="3.6"/><circle cx="906" cy="248" r="3.6"/>
+    <circle cx="936" cy="248" r="3.6"/><circle cx="966" cy="248" r="3.6"/><circle cx="996" cy="248" r="3.6"/>
+    <circle cx="1026" cy="248" r="3.6"/><circle cx="1056" cy="248" r="3.6"/><circle cx="1086" cy="248" r="3.6"/>
+    <circle cx="1116" cy="248" r="3.6"/><circle cx="1146" cy="248" r="3.6"/>
+  </g>
+
+  <!-- área central: resistor -->
+  <g fill="#8a8578">
+    <circle cx="786" cy="292" r="3.6"/><circle cx="816" cy="292" r="3.6"/><circle cx="846" cy="292" r="3.6"/>
+    <circle cx="876" cy="292" r="3.6"/><circle cx="906" cy="292" r="3.6"/><circle cx="936" cy="292" r="3.6"/>
+    <circle cx="966" cy="292" r="3.6"/><circle cx="996" cy="292" r="3.6"/>
+  </g>
+  <!-- resistor deitado entre duas colunas -->
+  <line x1="846" y1="292" x2="936" y2="292" stroke="#8a8578" stroke-width="2"/>
+  <rect x="864" y="282" width="54" height="20" rx="4" fill="#c9a227"/>
+  <line x1="874" y1="282" x2="874" y2="302" stroke="#3a2a10" stroke-width="3"/>
+  <line x1="884" y1="282" x2="884" y2="302" stroke="#dc2626" stroke-width="3"/>
+  <line x1="898" y1="282" x2="898" y2="302" stroke="#3a2a10" stroke-width="3"/>
+  <text x="891" y="322" text-anchor="middle" font-size="12.5" font-weight="600" fill="#5c574e">resistor 330 Ω</text>
+
+  <!-- ============================================================ FITA -->
+  <rect x="1240" y="380" width="392" height="200" rx="12" fill="#1a1815" stroke="#2a2723" stroke-width="1.5"/>
+  <text x="1264" y="412" font-size="16" font-weight="700" fill="#f2f0ec">Fita  ·  conector JST-SM</text>
+
+  <rect x="1264" y="430" width="34" height="86" rx="5" fill="#2a2723" stroke="#5c574e"/>
+  <g font-size="13" font-family="ui-monospace, Menlo, monospace">
+    <circle cx="1281" cy="450" r="6" fill="#dc2626"/>
+    <text x="1312" y="455" fill="#f2f0ec">12V   fio vermelho</text>
+    <circle cx="1281" cy="473" r="6" fill="#22c55e"/>
+    <text x="1312" y="478" fill="#f2f0ec">DI    fio verde</text>
+    <circle cx="1281" cy="496" r="6" fill="#e5e2db"/>
+    <text x="1312" y="501" fill="#f2f0ec">GND   fio branco</text>
+  </g>
+  <text x="1264" y="540" font-size="12" fill="#f5a524">confira a serigrafia impressa na fita,</text>
+  <text x="1264" y="558" font-size="12" fill="#f5a524">não confie só na cor do fio</text>
+
+  <!-- trecho da fita -->
+  <rect x="1240" y="620" width="392" height="46" rx="7" fill="#e5e2db"/>
+  <g>
+    <rect x="1256" y="632" width="18" height="22" rx="3" fill="#f87171"/>
+    <rect x="1280" y="632" width="18" height="22" rx="3" fill="#f87171"/>
+    <rect x="1304" y="632" width="18" height="22" rx="3" fill="#f87171"/>
+    <rect x="1336" y="632" width="18" height="22" rx="3" fill="#4ade80"/>
+    <rect x="1360" y="632" width="18" height="22" rx="3" fill="#4ade80"/>
+    <rect x="1384" y="632" width="18" height="22" rx="3" fill="#4ade80"/>
+    <rect x="1416" y="632" width="18" height="22" rx="3" fill="#60a5fa"/>
+    <rect x="1440" y="632" width="18" height="22" rx="3" fill="#60a5fa"/>
+    <rect x="1464" y="632" width="18" height="22" rx="3" fill="#60a5fa"/>
+    <rect x="1496" y="632" width="18" height="22" rx="3" fill="#fbbf24"/>
+    <rect x="1520" y="632" width="18" height="22" rx="3" fill="#fbbf24"/>
+    <rect x="1544" y="632" width="18" height="22" rx="3" fill="#fbbf24"/>
+  </g>
+  <text x="1240" y="690" font-size="12" fill="#a39d90">3 LEDs por pixel · 50 pixels no total</text>
+
+  <!-- ============================================================ ESP32 -->
+  <rect x="560" y="596" width="230" height="470" rx="12" fill="#123a2a" stroke="#1a5c42" stroke-width="2"/>
+  <rect x="648" y="578" width="54" height="26" rx="4" fill="#c8cbd0"/>
+  <text x="675" y="570" text-anchor="middle" font-size="12" fill="#a39d90">USB</text>
+  <rect x="620" y="700" width="110" height="150" rx="5" fill="#b9bcc0"/>
+  <text x="675" y="780" text-anchor="middle" font-size="13" font-weight="700" fill="#123a2a">ESP32</text>
+  <text x="675" y="1044" text-anchor="middle" font-size="14" font-weight="700" fill="#f2f0ec">ESP32 Freenove WROOM</text>
+
+  <!-- barras de pinos -->
+  <g fill="#d4a537">
+    <rect x="574" y="640" width="12" height="12" rx="2"/><rect x="574" y="664" width="12" height="12" rx="2"/>
+    <rect x="574" y="688" width="12" height="12" rx="2"/><rect x="574" y="712" width="12" height="12" rx="2"/>
+    <rect x="574" y="736" width="12" height="12" rx="2"/><rect x="574" y="760" width="12" height="12" rx="2"/>
+    <rect x="574" y="784" width="12" height="12" rx="2"/><rect x="574" y="808" width="12" height="12" rx="2"/>
+    <rect x="574" y="832" width="12" height="12" rx="2"/><rect x="574" y="856" width="12" height="12" rx="2"/>
+    <rect x="574" y="880" width="12" height="12" rx="2"/><rect x="574" y="904" width="12" height="12" rx="2"/>
+    <rect x="574" y="928" width="12" height="12" rx="2"/><rect x="574" y="952" width="12" height="12" rx="2"/>
+    <rect x="574" y="976" width="12" height="12" rx="2"/>
+
+    <rect x="764" y="640" width="12" height="12" rx="2"/><rect x="764" y="664" width="12" height="12" rx="2"/>
+    <rect x="764" y="688" width="12" height="12" rx="2"/><rect x="764" y="712" width="12" height="12" rx="2"/>
+    <rect x="764" y="736" width="12" height="12" rx="2"/><rect x="764" y="760" width="12" height="12" rx="2"/>
+    <rect x="764" y="784" width="12" height="12" rx="2"/><rect x="764" y="808" width="12" height="12" rx="2"/>
+    <rect x="764" y="832" width="12" height="12" rx="2"/><rect x="764" y="856" width="12" height="12" rx="2"/>
+    <rect x="764" y="880" width="12" height="12" rx="2"/>
+  </g>
+  <!-- os dois que importam, destacados -->
+  <rect x="770" y="900" width="20" height="20" rx="3" fill="none" stroke="#a39d90" stroke-width="2.5"/>
+  <rect x="764" y="904" width="12" height="12" rx="2" fill="#e5e2db"/>
+  <text x="752" y="916" text-anchor="end" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#f2f0ec">GND</text>
+
+  <rect x="770" y="924" width="20" height="20" rx="3" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+  <rect x="764" y="928" width="12" height="12" rx="2" fill="#22c55e"/>
+  <text x="752" y="940" text-anchor="end" font-size="14" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#22c55e">13</text>
+
+  <text x="800" y="972" font-size="12" fill="#a39d90">procure a sequência impressa</text>
+  <text x="800" y="990" font-size="12" fill="#a39d90">na placa: 14 · 12 · GND · 13</text>
+  <text x="800" y="1008" font-size="12" fill="#f5a524">GND e 13 são vizinhos</text>
+
+  <!-- ============================================================ FIOS -->
+
+  <!-- 1: fonte no adaptador (encaixe) -->
+  <!-- 2: + do borne para a trilha + -->
+  <path d="M440,195 L500,195 L500,192 L570,192" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+  <circle cx="512" cy="160" r="15" fill="#f5a524"/>
+  <text x="512" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="#100f0d">2</text>
+
+  <!-- 3: − do borne para a trilha − -->
+  <path d="M440,231 L480,231 L480,248 L570,248" fill="none" stroke="#a39d90" stroke-width="3.5"/>
+  <circle cx="492" cy="288" r="15" fill="#f5a524"/>
+  <text x="492" y="294" text-anchor="middle" font-size="15" font-weight="700" fill="#100f0d">3</text>
+
+  <!-- 4: vermelho da fita para a trilha + -->
+  <path d="M1281,450 L1216,450 L1216,192 L1152,192" fill="none" stroke="#dc2626" stroke-width="3.5"/>
+  <circle cx="1216" cy="330" r="15" fill="#f5a524"/>
+  <text x="1216" y="336" text-anchor="middle" font-size="15" font-weight="700" fill="#100f0d">4</text>
+
+  <!-- 5: branco da fita para a trilha − -->
+  <path d="M1281,496 L1196,496 L1196,248 L1152,248" fill="none" stroke="#e5e2db" stroke-width="3.5"/>
+  <circle cx="1196" cy="418" r="15" fill="#f5a524"/>
+  <text x="1196" y="424" text-anchor="middle" font-size="15" font-weight="700" fill="#100f0d">5</text>
+
+  <!-- 6: verde da fita -> resistor -> GPIO13 -->
+  <path d="M1281,473 L1100,473 L1100,292 L1002,292" fill="none" stroke="#22c55e" stroke-width="3.5"/>
+  <path d="M846,292 L820,292 L820,404 L900,404 L900,936 L796,936" fill="none" stroke="#22c55e" stroke-width="3.5"/>
+  <circle cx="1100" cy="360" r="15" fill="#f5a524"/>
+  <text x="1100" y="366" text-anchor="middle" font-size="15" font-weight="700" fill="#100f0d">6</text>
+  <text x="300" y="700" font-size="13" font-weight="600" fill="#22c55e">o dado passa pelo resistor</text>
+  <text x="300" y="720" font-size="13" font-weight="600" fill="#22c55e">antes de chegar ao pino 13</text>
+
+  <!-- 7: GND do ESP32 para a trilha − -->
+  <path d="M796,912 L940,912 L940,440 L1040,440 L1040,248 L1152,248" fill="none" stroke="#e5e2db" stroke-width="3.5"/>
+  <circle cx="940" cy="676" r="15" fill="#f5a524"/>
+  <text x="940" y="682" text-anchor="middle" font-size="15" font-weight="700" fill="#100f0d">7</text>
+
+  <!-- USB -->
+  <path d="M675,578 L675,540 L560,540" fill="none" stroke="#60a5fa" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="550" y="545" text-anchor="end" font-size="13" fill="#60a5fa">cabo USB: alimenta só a placa</text>
+
+  <!-- ============================================================ LEGENDA -->
+  <rect x="56" y="1096" width="800" height="146" rx="12" fill="#1a1815" stroke="#2a2723" stroke-width="1.5"/>
+  <text x="80" y="1128" font-size="15" font-weight="700" fill="#f2f0ec">Na ordem</text>
+  <g font-size="13.5" fill="#f2f0ec">
+    <text x="80" y="1154">1  Encaixe a fonte no adaptador P4. Ainda não ligue na tomada.</text>
+    <text x="80" y="1176">2  Parafuso + do adaptador  →  trilha vermelha da protoboard.</text>
+    <text x="80" y="1198">3  Parafuso −  →  trilha preta.        4  Fio vermelho da fita  →  trilha vermelha.</text>
+    <text x="80" y="1220">5  Fio branco da fita  →  trilha preta.  6  Fio verde  →  resistor  →  pino 13.</text>
+  </g>
+
+  <rect x="880" y="1096" width="744" height="146" rx="12" fill="#1a1815" stroke="#f87171" stroke-width="2"/>
+  <text x="904" y="1128" font-size="15" font-weight="700" fill="#f87171">Antes de energizar, confira</text>
+  <g font-size="13.5" fill="#f2f0ec">
+    <text x="904" y="1154">7  GND do ESP32  →  trilha preta. Sem isso a fita acende cores aleatórias.</text>
+    <text x="904" y="1176">Nenhum fio da trilha vermelha encosta no ESP32. Os 12V queimam a placa.</text>
+    <text x="904" y="1198">O ESP32 é alimentado só pelo USB.</text>
+    <text x="904" y="1220">Só então ligue a fonte na tomada.</text>
+  </g>
+</svg>

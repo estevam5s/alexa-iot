@@ -283,6 +283,80 @@ export const MATERIAIS_TOMADA: Material[] = [
   { item: "Multímetro", detalhe: "para achar a fase antes de ligar", obrigatorio: false },
 ];
 
+/**
+ * Fita WS2811 de 12V, ligação por ligação.
+ *
+ * A ordem existe por um motivo: a fonte só entra na tomada no último passo.
+ * Montar com ela energizada é como o 12V acaba encostando onde não devia.
+ */
+export const PASSOS_WS2811: PassoGuia[] = [
+  {
+    titulo: "Teste a fita com o controlador que veio na caixa",
+    paragrafos: [
+      "Fonte no adaptador, adaptador no controlador, controlador na fita. Se acender e rodar os efeitos, você sabe que a fita e a fonte estão boas.",
+      "Pular este passo significa depurar duas coisas ao mesmo tempo depois: se nada acender com o ESP32, você não vai saber se o problema é a fiação, o firmware ou a própria fita.",
+    ],
+    confere: "A fita acende e troca de efeito pelo controle remoto.",
+  },
+  {
+    titulo: "Desligue tudo da tomada",
+    paragrafos: [
+      "A partir daqui a fonte fica fora da tomada até o último passo. Doze volts não dão choque, mas encostam num pino errado e queimam o ESP32 em silêncio.",
+    ],
+    confere: "Nenhum LED aceso em lugar nenhum.",
+  },
+  {
+    titulo: "Encaixe a fonte no adaptador P4 fêmea com borne",
+    paragrafos: [
+      "O adaptador transforma o plugue da fonte em dois parafusos. Repare em qual é o positivo: costuma estar marcado com + ou com um traço vermelho.",
+      "Se tiver multímetro, confirme agora: ponta vermelha no borne +, preta no −, escala de tensão contínua. Deve marcar perto de 12V. É o único momento em que medir é fácil.",
+    ],
+    confere: "O plugue entra firme e não gira solto.",
+  },
+  {
+    titulo: "Leve os dois bornes para as trilhas da protoboard",
+    paragrafos: [
+      "Um fio do borne + para a trilha vermelha, outro do borne − para a trilha preta. São as duas linhas compridas na borda da protoboard.",
+      "Daqui para a frente, tudo que entrar na trilha vermelha está ligado ao +12V, e tudo que entrar na preta está no terra. É esse truque que faz um fio virar três.",
+    ],
+    confere: "Os dois fios ficam presos e não saem se você puxar de leve.",
+  },
+  {
+    titulo: "Ligue os três fios da fita",
+    paragrafos: [
+      "O vermelho vai na trilha vermelha. O branco vai na trilha preta. O verde, que é o dado, vai para uma coluna livre no meio da protoboard.",
+      "Confira a serigrafia impressa na própria fita antes de confiar na cor do fio: procure por 12V, DI ou DIN, e GND. Fabricante troca cor de fio sem avisar; a impressão na fita não mente.",
+    ],
+    confere: "Os três fios saem do conector e nenhum deles encosta no outro.",
+  },
+  {
+    titulo: "Coloque o resistor de 330 ohm no caminho do dado",
+    paragrafos: [
+      "Uma perna do resistor na mesma coluna do fio verde, a outra numa coluna vizinha. O resistor fica em série com o dado, não entre o dado e o terra.",
+      "Ele existe para segurar o degrau de tensão que degrada o primeiro pixel com o tempo. Quanto mais perto da fita, melhor.",
+    ],
+    confere: "As duas pernas estão em colunas diferentes, sem se tocar.",
+  },
+  {
+    titulo: "Feche no ESP32: dado no 13, terra na trilha preta",
+    paragrafos: [
+      "Um jumper da coluna depois do resistor até o pino 13. Outro jumper do GND do ESP32 até a trilha preta.",
+      "Procure a sequência impressa na placa: 14, 12, GND, 13. O GND e o 13 são vizinhos, o que ajuda a não errar de fila.",
+      "Este segundo jumper é o que mais se esquece, e é o que faz a fita acender cores aleatórias quando falta. Sem terra comum, o dado não tem contra o que se medir.",
+    ],
+    confere: "Nenhum fio da trilha vermelha encosta em pino nenhum do ESP32.",
+  },
+  {
+    titulo: "Agora sim, energize",
+    paragrafos: [
+      "Primeiro o cabo USB no ESP32, que alimenta só a placa. Depois a fonte na tomada.",
+      "Se a fita acender numa cor errada, não é defeito: é a ordem das cores do lote. Troque BRG por RGB ou GRB no topo do firmware e regrave.",
+    ],
+    comando: "python3 scripts/boot.py",
+    confere: "O log mostra: Fita: 50 pixels no GPIO13, 12V.",
+  },
+];
+
 export const PASSOS_TOMADA: PassoGuia[] = [
   {
     titulo: "Entenda o que muda em relação à fita de LED",

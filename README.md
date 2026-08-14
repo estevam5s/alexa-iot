@@ -67,6 +67,11 @@ contagem de pixels.
 
 <img src="docs/img/ligacao-fita-ws2811.png" alt="Diagrama completo da ligação da fita WS2811 de 12V no ESP32">
 
+E a mesma ligação em ordem de montagem, com protoboard e os pinos que
+interessam no ESP32:
+
+<img src="docs/img/ligacao-passo-a-passo.png" alt="Passo a passo numerado: fonte, adaptador P4, protoboard, resistor, ESP32 e fita">
+
 Escolha o chip em **Dispositivos**: o diagrama, a contagem de pixels e a lista
 de materiais mudam junto. No firmware, os defines ficam no topo de
 `firmware/luz-rgb/luz-rgb.ino`.
