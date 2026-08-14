@@ -31,9 +31,31 @@
 #define HOSTNAME "luz-esp32"
 #define SENHA_OTA "otaLuz2026"
 
-// Teto de corrente. 60 LEDs no branco pleno passariam de 3,5 A; este limite faz
-// a FastLED escurecer proporcionalmente em vez de sobrecarregar a fonte.
-#define LIMITE_MILIAMPERES 2500
+// ------------------------------ tipo de fita -------------------------------
+//
+// A FastLED recebe o chip como parâmetro de template, então esta escolha é de
+// compilação: ao contrário do número de LEDs, ela não chega pelo painel.
+//
+//   WS2812B, GRB   fita de 5V, um LED por pixel. É a do guia original.
+//   WS2811,  BRG   fita de 12V, três LEDs em série por pixel. É o que as lojas
+//                  brasileiras vendem como "fita digital 6803": o nome do chip
+//                  quase nunca aparece no anúncio, mas são três fios e 12V.
+//
+// A ordem das cores varia de lote. Se o vermelho sair azul, troque BRG por RGB
+// ou GRB até acertar — é o único jeito, não há como consultar o chip.
+#define CHIP_FITA   WS2811
+#define ORDEM_CORES BRG
+
+// Tensão da fita, usada só pelo limitador de corrente da FastLED. Precisa bater
+// com a fonte, senão o cálculo de potência sai errado por um fator de dois.
+#define TENSAO_FITA 12
+
+// Teto de corrente da fonte. A FastLED escurece proporcionalmente ao chegar
+// perto dele, em vez de deixar a fonte afundar e a fita piscar.
+//
+// Com 50 pixels de 12V no branco pleno dá cerca de 3 A; 4000 deixa folga sem
+// encostar no limite de uma fonte de 5 A.
+#define LIMITE_MILIAMPERES 4000
 
 #define INTERVALO_TELEMETRIA_MS 60000UL
 #define INTERVALO_ESTADO_MS     15000UL
@@ -459,16 +481,16 @@ void conectarWiFi() {
 void setup() {
   Serial.begin(115200);
   delay(300);
-  Serial.println("\n\n=== Fita WS2812B: cor, brilho e efeitos ===");
+  Serial.println("\n\n=== Fita endereçável: cor, brilho e efeitos ===");
 
   pinMode(PINO_LED_STATUS, OUTPUT);
   digitalWrite(PINO_LED_STATUS, LOW);
 
-  FastLED.addLeds<WS2812B, PINO_DADOS, GRB>(leds, NUM_LEDS);
-  FastLED.setMaxPowerInVoltsAndMilliamps(5, LIMITE_MILIAMPERES);
+  FastLED.addLeds<CHIP_FITA, PINO_DADOS, ORDEM_CORES>(leds, NUM_LEDS);
+  FastLED.setMaxPowerInVoltsAndMilliamps(TENSAO_FITA, LIMITE_MILIAMPERES);
   FastLED.clear(true);
-  Serial.printf("Fita: %d LEDs no GPIO%d, teto de %d mA\n",
-                NUM_LEDS, PINO_DADOS, LIMITE_MILIAMPERES);
+  Serial.printf("Fita: %d pixels no GPIO%d, %dV, teto de %d mA\n",
+                NUM_LEDS, PINO_DADOS, TENSAO_FITA, LIMITE_MILIAMPERES);
 
   memoria.begin("luz", false);
   ligada = memoria.getBool("ligada", false);
