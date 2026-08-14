@@ -58,6 +58,19 @@ Nada disso exige abrir porta no roteador: quem inicia toda conexão é a placa.
 O painel traz as três montagens em **maquete 3D**, girável, com o passeio de
 uma ligação por vez: em **Ligação**, logo acima do diagrama elétrico.
 
+### Fita WS2811 de 12V
+
+O que as lojas brasileiras vendem como "fita digital 6803" não é LPD6803: são
+três fios, então é **WS2811 de 12V**, com os LEDs em grupos de três. Continua
+sendo um fio de dados só, e o firmware é o mesmo — mudam a fonte, a fiação e a
+contagem de pixels.
+
+<img src="docs/img/ligacao-fita-ws2811.png" alt="Diagrama completo da ligação da fita WS2811 de 12V no ESP32">
+
+Escolha o chip em **Dispositivos**: o diagrama, a contagem de pixels e a lista
+de materiais mudam junto. No firmware, os defines ficam no topo de
+`firmware/luz-rgb/luz-rgb.ino`.
+
 ## Estado do projeto
 
 | Parte | Situação |

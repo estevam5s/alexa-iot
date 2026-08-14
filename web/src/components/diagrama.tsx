@@ -268,19 +268,163 @@ function DiagramaFita({ numLeds }: { numLeds: number }) {
   );
 }
 
+/**
+ * Fita WS2811 de 12V.
+ *
+ * É a que as lojas vendem como "digital 6803", e o desenho precisa ser outro
+ * por três motivos que não aparecem no da fita de 5V: a alimentação vem de uma
+ * fonte de 12V que nunca pode encostar no ESP32, os LEDs andam em grupos de
+ * três, e o sinal de 3,3V fica na margem do que o chip reconhece.
+ */
+function DiagramaFita12V({ numLeds }: { numLeds: number }) {
+  const leds = [
+    ["#ef4444", 0],
+    ["#ef4444", 1],
+    ["#ef4444", 2],
+    ["#22c55e", 3],
+    ["#22c55e", 4],
+    ["#22c55e", 5],
+    ["#3b82f6", 6],
+    ["#3b82f6", 7],
+    ["#3b82f6", 8],
+  ] as const;
+
+  return (
+    <svg
+      viewBox="0 0 700 400"
+      className="h-auto w-full min-w-[620px]"
+      role="img"
+      aria-label="Fonte de 12 volts alimenta a fita WS2811; o ESP32 envia o dado pelo GPIO13 com resistor de 330 ohm, e o terra é comum aos três."
+    >
+      <Setas />
+
+      <Caixa x={20} y={30} w={130} h={62} titulo="Fonte 12V 5A" sub="60 W, plugue P4" destaque />
+      <Caixa x={20} y={190} w={170} h={120} titulo="ESP32 WROOM" sub="alimentado pelo USB" />
+      <Caixa x={470} y={150} w={210} h={110} titulo="Fita WS2811" sub={`12V · ${numLeds} pixels`} destaque />
+
+      {/* +12V: da fonte direto para a fita, sem passar pela placa. */}
+      <polyline
+        points="150,52 420,52 420,178 464,178"
+        fill="none"
+        stroke={VERMELHO}
+        strokeWidth="2.5"
+        markerEnd="url(#seta-perigo)"
+      />
+      <text x="240" y="44" fontSize="11" fontWeight="600" fill={VERMELHO}>
+        +12V, nunca no ESP32
+      </text>
+
+      {/* Terra comum: fonte, fita e placa no mesmo ponto. */}
+      <polyline
+        points="150,80 200,80 200,350 452,350 452,232 464,232"
+        fill="none"
+        stroke={CINZA}
+        strokeWidth="2.5"
+        markerEnd="url(#seta)"
+      />
+      <line x1="200" y1="280" x2="190" y2="280" stroke={CINZA} strokeWidth="2.5" />
+      <circle cx="200" cy="280" r="4.5" fill={CINZA} />
+      <text x="232" y="366" fontSize="11" fontWeight="600" fill="var(--texto)">
+        GND comum: fonte, fita e ESP32
+      </text>
+
+      {/* Dados: GPIO13, resistor e conversor opcional. */}
+      <text x="38" y="228" fontSize="11" fontFamily="monospace" fill="var(--texto)">
+        GPIO13
+      </text>
+      <circle cx="186" cy="224" r="4" fill="var(--acento)" />
+      <line x1="186" y1="224" x2="230" y2="224" stroke={VERDE} strokeWidth="2" />
+      <rect
+        x="230"
+        y="215"
+        width="42"
+        height="18"
+        rx="3"
+        fill="var(--superficie)"
+        stroke="var(--texto-fraco)"
+        strokeWidth="1.5"
+      />
+      <text x="251" y="228" textAnchor="middle" fontSize="9" fill="var(--texto)">
+        330Ω
+      </text>
+
+      <rect
+        x="292"
+        y="204"
+        width="110"
+        height="40"
+        rx="6"
+        fill="none"
+        stroke={AMARELO}
+        strokeWidth="1.5"
+        strokeDasharray="5 3"
+      />
+      <text x="347" y="220" textAnchor="middle" fontSize="9.5" fontWeight="600" fill={AMARELO}>
+        conversor 3,3V → 5V
+      </text>
+      <text x="347" y="234" textAnchor="middle" fontSize="8.5" fill="var(--texto-fraco)">
+        opcional, resolve piscada
+      </text>
+
+      <line x1="272" y1="224" x2="288" y2="224" stroke={VERDE} strokeWidth="2" />
+      <polyline
+        points="402,224 440,224 440,205 464,205"
+        fill="none"
+        stroke={VERDE}
+        strokeWidth="2"
+        markerEnd="url(#seta)"
+      />
+      <text x="486" y="209" fontSize="10" fontFamily="monospace" fill="var(--texto)">
+        DI
+      </text>
+
+      {/* Trecho da fita: três LEDs por pixel, com a marca de corte. */}
+      <rect x="486" y="222" width="180" height="26" rx="4" fill="var(--superficie-2)" />
+      {leds.map(([cor, i]) => (
+        <rect key={i} x={494 + i * 19} y={228} width="12" height="14" rx="2" fill={cor} opacity="0.9" />
+      ))}
+      {[0, 1, 2].map((g) => (
+        <line
+          key={g}
+          x1={489 + g * 57}
+          y1={222}
+          x2={489 + g * 57}
+          y2={248}
+          stroke="var(--texto-fraco)"
+          strokeWidth="1"
+          strokeDasharray="2 2"
+        />
+      ))}
+      <text x="486" y="266" fontSize="9.5" fill="var(--texto-fraco)">
+        3 LEDs acendem juntos e formam 1 pixel
+      </text>
+
+      <text x="20" y="392" fontSize="10" fill={VERMELHO}>
+        12V no pino 5V da placa queima o ESP32. A fonte vai direto na fita.
+      </text>
+    </svg>
+  );
+}
+
 export default function DiagramaLigacao({
   saida = "rele",
   carga = "baixa_tensao",
   numLeds = 60,
+  chip = "ws2812b",
 }: {
   saida?: "rele" | "ws2812";
   carga?: "baixa_tensao" | "rede_eletrica";
   numLeds?: number;
+  chip?: "ws2812b" | "ws2811";
 }) {
   return (
     <div className="overflow-x-auto">
       {saida === "ws2812" ? (
-        <DiagramaFita numLeds={numLeds} />
+        chip === "ws2811" ? (
+          <DiagramaFita12V numLeds={numLeds} />
+        ) : (
+          <DiagramaFita numLeds={numLeds} />
+        )
       ) : carga === "rede_eletrica" ? (
         <DiagramaCafeteira />
       ) : (

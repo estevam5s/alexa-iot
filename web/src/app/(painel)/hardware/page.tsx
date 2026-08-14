@@ -226,6 +226,7 @@ export default async function PaginaHardware({
             saida={dispositivo.saida}
             carga={dispositivo.carga}
             numLeds={dispositivo.num_leds}
+            chip={dispositivo.chip_fita}
           />
         </Cartao>
       </section>

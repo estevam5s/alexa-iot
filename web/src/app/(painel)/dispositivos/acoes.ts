@@ -37,6 +37,9 @@ function lerCampos(dados: FormData) {
       | "rele"
       | "ws2812",
     gpio_saida: numero("gpio_saida", 26),
+    chip_fita: (String(dados.get("chip_fita") ?? "ws2812b") === "ws2811"
+      ? "ws2811"
+      : "ws2812b") as "ws2812b" | "ws2811",
     rele_ativo_baixo: dados.get("rele_ativo_baixo") === "on",
     num_leds: numero("num_leds", 60),
     wifi_ssid: texto("wifi_ssid"),

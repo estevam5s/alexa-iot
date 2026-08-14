@@ -67,6 +67,7 @@ export default function FormDispositivo({
     {},
   );
   const [saida, setSaida] = useState<"rele" | "ws2812">(dispositivo?.saida ?? "rele");
+  const [chip, setChip] = useState<"ws2812b" | "ws2811">(dispositivo?.chip_fita ?? "ws2812b");
 
   const gpioPadrao = dispositivo?.gpio_saida ?? (saida === "ws2812" ? 13 : 26);
 
@@ -167,15 +168,61 @@ export default function FormDispositivo({
           />
         </div>
 
+        {saida === "ws2812" && (
+          <div className="mb-4">
+            <span className="mb-1.5 block text-sm font-medium">Chip da fita</span>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(
+                [
+                  {
+                    v: "ws2812b" as const,
+                    nome: "WS2812B, 5V",
+                    desc: "Um LED por pixel. É a do guia original.",
+                  },
+                  {
+                    v: "ws2811" as const,
+                    nome: "WS2811, 12V",
+                    desc: 'Três LEDs por pixel. Vendida como "digital 6803".',
+                  },
+                ]
+              ).map((o) => (
+                <button
+                  key={o.v}
+                  type="button"
+                  onClick={() => setChip(o.v)}
+                  className={cn(
+                    "rounded-lg border px-3 py-2.5 text-left transition-colors",
+                    chip === o.v
+                      ? "border-[var(--acento)] bg-[color-mix(in_srgb,var(--acento)_8%,transparent)]"
+                      : "border-[var(--borda)] hover:border-[var(--texto-fraco)]",
+                  )}
+                >
+                  <span className="block text-sm font-medium">{o.nome}</span>
+                  <span className="block text-xs text-[var(--texto-fraco)]">{o.desc}</span>
+                </button>
+              ))}
+            </div>
+            <input type="hidden" name="chip_fita" value={chip} />
+            <p className="mt-1.5 text-xs text-[var(--texto-fraco)]">
+              Muda o diagrama e a lista de materiais. Três fios saindo da fita e 12V na fonte
+              querem dizer WS2811, mesmo que o anúncio não diga o nome do chip.
+            </p>
+          </div>
+        )}
+
         {saida === "ws2812" ? (
           <Campo
-            rotulo="Quantidade de LEDs"
+            rotulo={chip === "ws2811" ? "Quantidade de pixels" : "Quantidade de LEDs"}
             name="num_leds"
             type="number"
             min={1}
             max={1000}
             defaultValue={dispositivo?.num_leds ?? 60}
-            dica="Conte os LEDs da sua fita. Declarar mais deixa os efeitos lentos."
+            dica={
+              chip === "ws2811"
+                ? "Numa fita de 12V os LEDs vêm em grupos de três. 150 LEDs são 50 pixels."
+                : "Conte os LEDs da sua fita. Declarar mais deixa os efeitos lentos."
+            }
           />
         ) : (
           <label className="flex items-start gap-2.5 rounded-lg border border-[var(--borda)] px-3 py-2.5">
