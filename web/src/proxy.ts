@@ -13,7 +13,12 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Tudo, menos estáticos e imagens.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Tudo, menos estáticos, imagens e os arquivos de download.
+    //
+    // Os modelos de impressão 3D entram nesta lista porque conferir sessão
+    // para entregar um arquivo estático é trabalho à toa — e porque assim o
+    // link continua valendo se alguém mandar para a pessoa que tem a
+    // impressora.
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|stl|scad|apk)$).*)",
   ],
 };
