@@ -45,6 +45,28 @@ export const MATERIAIS_WS2812: Material[] = [
   { item: "Cabo USB de dados", detalhe: "para gravar o firmware", obrigatorio: true },
 ];
 
+/**
+ * Fita WS2811 de 12V, a que as lojas vendem como "digital 6803".
+ *
+ * A lista muda mais do que parece em relação à de 5V. A fonte é outra, o
+ * capacitor sai (a fita já traz o seu), e entram duas peças de conexão que
+ * ninguém lembra de comprar: a fita termina num JST-SM e a fonte num plugue P4,
+ * e nenhum dos dois encaixa em jumper.
+ */
+export const MATERIAIS_WS2811: Material[] = [
+  { item: "ESP32 Freenove WROOM", detalhe: "o mesmo da montagem com relé", obrigatorio: true },
+  { item: "Fita WS2811 12V", detalhe: "5 m com 30 LEDs/m dão 50 pixels endereçáveis", obrigatorio: true },
+  { item: "Fonte 12V 5A", detalhe: "60 W. A de 2,5 A que algumas lojas vendem junto fica curta", obrigatorio: true },
+  { item: "Adaptador P4 fêmea com borne", detalhe: "transforma o plugue da fonte em dois fios, sem solda", obrigatorio: true },
+  { item: "Par de conectores JST-SM 3 vias", detalhe: "encaixa no da fita sem precisar cortar o original", obrigatorio: true },
+  { item: "Resistor 330 ohm", detalhe: "em série com o dado, junto da fita", obrigatorio: true },
+  { item: "Protoboard", detalhe: "onde os três fios se separam: 12V para a fita, dado para o GPIO, terra para os dois", obrigatorio: true },
+  { item: "Jumpers macho-fêmea", detalhe: "da protoboard para os pinos do ESP32", obrigatorio: true },
+  { item: "Cabo USB de dados", detalhe: "para gravar o firmware", obrigatorio: true },
+  { item: "Conversor de nível 74AHCT125", detalhe: "3,3V para 5V. Resolve piscada e primeiros pixels errados", obrigatorio: false },
+  { item: "Multímetro", detalhe: "para conferir a tensão da fonte antes de encostar na fita", obrigatorio: false },
+];
+
 export const PASSOS_RELE: PassoGuia[] = [
   {
     titulo: "Desligue tudo da tomada antes de encostar em qualquer fio",

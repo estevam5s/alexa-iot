@@ -22,6 +22,7 @@ import Maquete from "@/components/maquete";
 import {
   MATERIAIS_RELE,
   MATERIAIS_TOMADA,
+  MATERIAIS_WS2811,
   MATERIAIS_WS2812,
   PASSOS_RELE,
   PASSOS_TOMADA,
@@ -106,7 +107,13 @@ export default function Ligacao() {
   // controle é igual, o de potência não perdoa erro.
   const naRede = dispositivo.carga === "rede_eletrica";
 
-  const materiais = ehFita ? MATERIAIS_WS2812 : naRede ? MATERIAIS_TOMADA : MATERIAIS_RELE;
+  const materiais = ehFita
+    ? dispositivo.chip_fita === "ws2811"
+      ? MATERIAIS_WS2811
+      : MATERIAIS_WS2812
+    : naRede
+      ? MATERIAIS_TOMADA
+      : MATERIAIS_RELE;
   const passos = ehFita ? PASSOS_WS2812 : naRede ? PASSOS_TOMADA : PASSOS_RELE;
   const sintomas = ehFita ? SINTOMAS_WS2812 : naRede ? SINTOMAS_TOMADA : SINTOMAS_RELE;
 
@@ -229,6 +236,7 @@ export default function Ligacao() {
             saida={dispositivo.saida}
             carga={dispositivo.carga}
             numLeds={dispositivo.num_leds}
+            chip={dispositivo.chip_fita}
           />
         </Cartao>
       </section>
