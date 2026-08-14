@@ -128,3 +128,36 @@ export async function versaoDoAplicativo(): Promise<string | null> {
     return null;
   }
 }
+
+/**
+ * Salva um arquivo empacotado com o aplicativo em algum lugar do computador.
+ *
+ * Num navegador basta um link com `download`. Numa janela do Tauri o conteúdo
+ * vem de um protocolo interno, e clicar num link desses não abre diálogo
+ * nenhum: o arquivo simplesmente não vai a lugar algum. Aqui o caminho é ler o
+ * arquivo e perguntar ao sistema onde gravar, que é o que se espera de um
+ * programa instalado.
+ */
+export async function salvarArquivo(caminhoNoPacote: string, nomeSugerido: string) {
+  const resposta = await fetch(`./${caminhoNoPacote}`);
+  if (!resposta.ok) throw new Error(`não encontrei ${caminhoNoPacote}`);
+  const dados = new Uint8Array(await resposta.arrayBuffer());
+
+  if (!naJanela()) {
+    // Modo de desenvolvimento pelo navegador: o caminho comum ainda serve.
+    const url = URL.createObjectURL(new Blob([dados as BlobPart]));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nomeSugerido;
+    a.click();
+    URL.revokeObjectURL(url);
+    return;
+  }
+
+  const { save } = await import("@tauri-apps/plugin-dialog");
+  const destino = await save({ defaultPath: nomeSugerido });
+  if (!destino) return; // o usuário cancelou
+
+  const { writeFile } = await import("@tauri-apps/plugin-fs");
+  await writeFile(destino, dados);
+}

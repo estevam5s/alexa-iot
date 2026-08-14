@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu as IconeMenu,
   Mic,
+  Package,
   Puzzle,
   ScrollText,
   Settings,
@@ -41,6 +42,7 @@ const GRUPOS: { titulo: string; itens: Item[] }[] = [
     itens: [
       { href: "/dispositivo", rotulo: "Dispositivo", icone: Cpu, descricao: "Rede e credenciais" },
       { href: "/ligacao", rotulo: "Ligação", icone: Cable, descricao: "Pinagem e montagem" },
+      { href: "/projeto-final", rotulo: "Projeto final", icone: Package, descricao: "Caixa impressa e placa" },
       { href: "/integracoes", rotulo: "Integrações", icone: Puzzle, descricao: "O que dá para conectar" },
     ],
   },

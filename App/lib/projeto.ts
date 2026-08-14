@@ -45,6 +45,7 @@ export const HISTORICO: Mudanca[] = [
       "Correção: o menu do celular abria preso na faixa do cabeçalho e vinha vazio",
       "Correção: o aplicativo enxergava só o primeiro aparelho e ignorava a cafeteira",
       "Aplicativo de computador em Tauri, com bandeja, avisos e as mesmas onze rotas",
+      "Rota de projeto final: caixa impressa em 3D, placa soldada e maquete da montagem",
     ],
   },
   {

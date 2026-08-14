@@ -7,6 +7,7 @@ import {
   Info,
   LayoutDashboard,
   Mic,
+  Package,
   Puzzle,
   ScrollText,
   Settings,
@@ -75,6 +76,12 @@ export const GRUPOS_NAV: GrupoNav[] = [
         rotulo: "Ligação",
         icone: Cable,
         descricao: "Pinagem e montagem",
+      },
+      {
+        href: "/projeto-final",
+        rotulo: "Projeto final",
+        icone: Package,
+        descricao: "Caixa impressa e placa soldada",
       },
       {
         href: "/integracoes",

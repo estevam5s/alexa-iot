@@ -25,6 +25,7 @@ const Agenda = lazy(() => import("./telas/agenda"));
 const Historico = lazy(() => import("./telas/historico"));
 const Dispositivos = lazy(() => import("./telas/dispositivos"));
 const Ligacao = lazy(() => import("./telas/ligacao"));
+const ProjetoFinal = lazy(() => import("./telas/projeto-final"));
 const Ajustes = lazy(() => import("./telas/ajustes"));
 const Versao = lazy(() => import("./telas/versao"));
 
@@ -50,6 +51,7 @@ function Autenticado() {
             <Route path="/historico" element={<Historico />} />
             <Route path="/dispositivos" element={<Dispositivos />} />
             <Route path="/hardware" element={<Ligacao />} />
+            <Route path="/projeto-final" element={<ProjetoFinal />} />
             <Route path="/integracoes" element={<Integracoes />} />
             <Route path="/documentacao" element={<Documentacao />} />
             <Route path="/baixar" element={<Baixar />} />

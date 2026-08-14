@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "padrao",
-  "description": "O mínimo que a janela precisa. Nada de sistema de arquivos, shell ou rede arbitrária: o que a interface faz é falar com o Supabase e com a API do painel, e isso passa pelo fetch da webview, não por comando nativo.",
+  "description": "O mínimo que a janela precisa. Sem shell e sem rede arbitrária. A escrita em disco existe só para salvar os arquivos de impressão 3D, e sempre no caminho que o próprio usuário escolheu no diálogo do sistema.",
   "windows": ["principal"],
   "permissions": [
     "core:default",
@@ -18,6 +18,8 @@
     "os:allow-version",
     "dialog:allow-message",
     "dialog:allow-confirm",
+    "dialog:allow-save",
+    "fs:allow-write-file",
     "process:allow-restart",
     "autostart:allow-enable",
     "autostart:allow-disable",

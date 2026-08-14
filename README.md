@@ -110,6 +110,7 @@ docs/hardware.md        fiação, dimensionamento da fonte e cuidados
 docs/alexa.md           os três caminhos para ligar a Alexa, com prós e contras
 docs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás
 docs/trocar-conta-sinric.md  roteiro para migrar de conta do Sinric Pro e da Amazon
+hardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador que confere a malha
 ```
 
 ## Como rodar

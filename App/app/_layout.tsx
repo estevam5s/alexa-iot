@@ -48,6 +48,17 @@ export default function LayoutRaiz() {
               }}
             />
             <Stack.Screen
+              name="projeto-final"
+              options={{
+                headerShown: true,
+                title: "Projeto final",
+                animation: "slide_from_right",
+                headerStyle: { backgroundColor: cores.superficie },
+                headerTintColor: cores.texto,
+                headerShadowVisible: false,
+              }}
+            />
+            <Stack.Screen
               name="integracoes"
               options={{
                 headerShown: true,
