@@ -40,7 +40,24 @@ export default defineConfig({
       { find: /^next\/dynamic$/, replacement: aqui("./src/adaptadores/next-dynamic.tsx") },
       { find: /^next\/image$/, replacement: aqui("./src/adaptadores/next-image.tsx") },
     ],
-    dedupe: ["react", "react-dom", "three", "recharts", "lucide-react", "react-router-dom"],
+    /**
+     * Tudo que os arquivos de `web/src` importam pelo nome.
+     *
+     * Serve a dois propósitos ao mesmo tempo. Evita duas cópias do React, que
+     * quebraria todo hook com "Invalid hook call"; e torna esta pasta
+     * autossuficiente, porque sem `dedupe` a resolução sobe a partir do arquivo
+     * e só encontra os pacotes em `web/node_modules` — que existe na máquina de
+     * quem também mexe no painel, e não existe na integração contínua.
+     */
+    dedupe: [
+      "react",
+      "react-dom",
+      "react-router-dom",
+      "three",
+      "recharts",
+      "lucide-react",
+      "@supabase/supabase-js",
+    ],
   },
 
   server: {
