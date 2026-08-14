@@ -80,7 +80,7 @@ export const PLATAFORMAS: Plataforma[] = [
     detalhe: "Janela própria, com ícone na bandeja e avisos do sistema.",
     estado: "disponivel",
     versao: VERSAO_DESKTOP,
-    tamanho: "cerca de 6 MB",
+    tamanho: "3 a 8 MB, ou 78 MB no AppImage",
     link: `https://github.com/${REPOSITORIO}/releases/latest`,
     observacao:
       "Feito com Tauri, então o instalador tem alguns megabytes em vez de centenas: a janela usa a webview que já vem no sistema. Fechar recolhe para a bandeja, e o aplicativo avisa quando um aparelho cai.",
@@ -109,7 +109,7 @@ export const ARQUIVOS_DESKTOP = [
   {
     sistema: "Linux",
     arquivo: ".AppImage, .deb ou .rpm",
-    nota: "O AppImage roda sem instalar. O deb serve Debian e Ubuntu; o rpm, Fedora e openSUSE.",
+    nota: "O AppImage roda sem instalar e por isso pesa 78 MB: ele carrega as bibliotecas junto. O deb e o rpm ficam em 3,6 MB porque usam as do sistema.",
   },
   {
     sistema: "Arch Linux",
