@@ -35,6 +35,12 @@ jobs:
   empacotar:
     name: ${{ matrix.nome }}
     runs-on: ${{ matrix.runner }}
+    # Sem isto o token do workflow é somente-leitura — que é o padrão dos
+    # repositórios hoje — e a criação da release falha com "Resource not
+    # accessible by integration" depois de compilar tudo. É a única permissão
+    # de escrita necessária; o job do Arch não recebe nenhuma.
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
