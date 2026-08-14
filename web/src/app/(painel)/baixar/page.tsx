@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { Cartao, Selo, TituloSecao } from "@/components/ui";
 import { Comando } from "@/components/montagem";
-import { PASSOS_APK, PLATAFORMAS, type Plataforma } from "@/lib/downloads";
+import { ARQUIVOS_DESKTOP, PASSOS_APK, PLATAFORMAS, type Plataforma } from "@/lib/downloads";
 
 export const metadata: Metadata = { title: "Baixar o app" };
 
@@ -139,6 +139,33 @@ export default function PaginaBaixar() {
             </Cartao>
           ))}
         </div>
+      </section>
+
+      <section>
+        <TituloSecao>Qual arquivo baixar no computador</TituloSecao>
+        <Cartao className="py-0">
+          {ARQUIVOS_DESKTOP.map((a, i) => (
+            <div
+              key={a.sistema}
+              className={
+                i === 0
+                  ? "flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-4"
+                  : "flex flex-col gap-1 border-t border-[var(--borda)] py-3 sm:flex-row sm:items-baseline sm:gap-4"
+              }
+            >
+              <span className="w-full shrink-0 text-sm font-medium sm:w-32">{a.sistema}</span>
+              <code className="w-full shrink-0 font-mono text-[12px] text-[var(--acento)] sm:w-52">
+                {a.arquivo}
+              </code>
+              <span className="flex-1 text-[13px] text-[var(--texto-fraco)]">{a.nota}</span>
+            </div>
+          ))}
+        </Cartao>
+        <p className="mt-2 text-xs text-[var(--texto-fraco)]">
+          Não existe um instalador único. O aplicativo usa a webview que já vem em cada sistema,
+          e nenhuma delas compila a partir de outra: os três primeiros saem da integração
+          contínua em máquinas nativas, e o Arch compila da fonte pelo PKGBUILD.
+        </p>
       </section>
 
       <section>

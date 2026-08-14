@@ -1,0 +1,407 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  AlertTriangle,
+  Box,
+  Cable,
+  CircuitBoard,
+  Info,
+  Package,
+  ShoppingCart,
+  Terminal,
+  UploadCloud,
+  Wrench,
+  Zap,
+} from "lucide-react";
+import { Cartao, Selo, TituloSecao, Vazio } from "@/components/ui";
+import DiagramaLigacao from "@/components/diagrama";
+import { Comando, FotoMontagem, Passo, Sintoma } from "@/components/montagem";
+import OndeComprar from "@/components/onde-comprar";
+import AtualizarPlaca from "@/components/atualizar-placa";
+import Maquete from "@/components/maquete";
+import {
+  MATERIAIS_RELE,
+  MATERIAIS_TOMADA,
+  MATERIAIS_WS2812,
+  PASSOS_RELE,
+  PASSOS_TOMADA,
+  PASSOS_WS2812,
+  SINTOMAS_RELE,
+  SINTOMAS_TOMADA,
+  SINTOMAS_WS2812,
+} from "@/lib/guia-montagem";
+import type { Pino } from "@/lib/tipos";
+import { supabase } from "../lib/supabase";
+import { useDados } from "../lib/dados";
+import { Carregando, Topo } from "../componentes/base";
+
+/**
+ * O guia de montagem inteiro, incluindo a maquete 3D.
+ *
+ * Nada aqui foi reescrito: materiais, passos, diagramas, foto, pinagem,
+ * diagnóstico, guia de compra e a cena em Three.js são os mesmos componentes do
+ * painel. A tela só busca os pinos e decide qual variação mostrar.
+ *
+ * O Three.js entra por carregamento tardio, como no painel: são cerca de
+ * seiscentos kilobytes que não fazem sentido carregar quando alguém abre o
+ * aplicativo só para apagar a luz.
+ */
+
+const CORES_TIPO: Record<Pino["tipo"], { rotulo: string; cor: "neutro" | "aceso" | "alerta" }> = {
+  sinal: { rotulo: "sinal", cor: "neutro" },
+  alimentacao: { rotulo: "alimentação", cor: "alerta" },
+  terra: { rotulo: "terra", cor: "neutro" },
+  potencia: { rotulo: "potência", cor: "alerta" },
+};
+
+export default function Ligacao() {
+  const { dispositivo, carregando } = useDados();
+  const [pinos, setPinos] = useState<Pino[]>([]);
+  const [buscando, setBuscando] = useState(true);
+
+  useEffect(() => {
+    if (!dispositivo) {
+      setBuscando(false);
+      return;
+    }
+    let cancelado = false;
+    setBuscando(true);
+
+    supabase
+      .from("device_pins")
+      .select("*")
+      .eq("device_id", dispositivo.id)
+      .eq("saida", dispositivo.saida)
+      .order("ordem")
+      .then(({ data }) => {
+        if (cancelado) return;
+        setPinos((data as Pino[]) ?? []);
+        setBuscando(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, [dispositivo?.id, dispositivo?.saida]);
+
+  if (carregando || buscando) return <Carregando />;
+
+  if (!dispositivo) {
+    return (
+      <div className="space-y-6">
+        <Topo titulo="Ligação do hardware" comSeletor={false} />
+        <Cartao>
+          <Vazio
+            icone={<CircuitBoard size={32} strokeWidth={1.5} />}
+            titulo="Nenhum dispositivo cadastrado"
+            texto="A pinagem aparece aqui depois que você cadastrar o ESP32."
+          />
+        </Cartao>
+      </div>
+    );
+  }
+
+  const ehFita = dispositivo.saida === "ws2812";
+  // Rede elétrica muda material, passo a passo e diagnóstico: o lado de
+  // controle é igual, o de potência não perdoa erro.
+  const naRede = dispositivo.carga === "rede_eletrica";
+
+  const materiais = ehFita ? MATERIAIS_WS2812 : naRede ? MATERIAIS_TOMADA : MATERIAIS_RELE;
+  const passos = ehFita ? PASSOS_WS2812 : naRede ? PASSOS_TOMADA : PASSOS_RELE;
+  const sintomas = ehFita ? SINTOMAS_WS2812 : naRede ? SINTOMAS_TOMADA : SINTOMAS_RELE;
+
+  return (
+    <div className="space-y-10">
+      <Topo
+        titulo="Ligação do hardware"
+        descricao={`${dispositivo.nome}: ${dispositivo.placa} com ${
+          ehFita ? "fita WS2812B endereçável" : "módulo relé"
+        }${naRede ? ", chaveando a rede elétrica" : ""}. Do material à primeira frase para a Alexa.`}
+      />
+
+      {naRede && (
+        <Cartao className="border-[var(--perigo)]">
+          <p className="flex items-start gap-2 text-sm">
+            <AlertTriangle size={17} className="mt-0.5 shrink-0 text-[var(--perigo)]" />
+            <span>
+              <span className="font-medium">Este aparelho é ligado na rede elétrica.</span> O
+              lado de controle é igual ao da fita e é seguro. O lado de potência tem 127 ou 220
+              volts: erro ali causa choque ou incêndio, não um componente queimado. Se não se
+              sentir seguro, use uma tomada inteligente pronta e controle a cafeteira por ela. O
+              software é o mesmo.
+            </span>
+          </p>
+        </Cartao>
+      )}
+
+      <section>
+        <TituloSecao>Como o circuito fica montado</TituloSecao>
+        <Cartao>
+          <FotoMontagem
+            src={
+              ehFita ? "/setup-ws2812.jpg" : naRede ? "/setup-cafeteira.jpg" : "/setup-rele.jpg"
+            }
+            alt={
+              ehFita
+                ? "Montagem completa: Alexa, ESP32 na protoboard, resistor de 330 ohm, fita WS2812B e fonte de 5V"
+                : naRede
+                  ? "Montagem completa: Alexa, ESP32, módulo relé chaveando a fase e cafeteira ligada na tomada"
+                  : "Montagem completa: Alexa, ESP32, módulo relé, fonte de 12V e fita de LED"
+            }
+            legenda={
+              naRede
+                ? "Clique para ampliar. Repare que só o fio de fase passa pelo relé: neutro e terra vão direto para a cafeteira."
+                : "Clique para ampliar e ler as etiquetas de cada ligação."
+            }
+          />
+        </Cartao>
+      </section>
+
+      <section>
+        <TituloSecao>
+          <span className="flex items-center gap-1.5">
+            <Package size={13} />O que você precisa
+          </span>
+        </TituloSecao>
+        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+          {materiais.map((m) => (
+            <Cartao key={m.item} className="flex items-start gap-3">
+              <span
+                className={
+                  m.obrigatorio
+                    ? "mt-1.5 size-2 shrink-0 rounded-full bg-[var(--acento)]"
+                    : "mt-1.5 size-2 shrink-0 rounded-full border border-[var(--texto-fraco)]"
+                }
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{m.item}</p>
+                <p className="text-xs text-[var(--texto-fraco)]">{m.detalhe}</p>
+                {!m.obrigatorio && (
+                  <span className="mt-1 inline-block text-[11px] text-[var(--texto-fraco)]">
+                    opcional
+                  </span>
+                )}
+              </div>
+            </Cartao>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <TituloSecao
+          acao={
+            <span className="text-xs text-[var(--texto-fraco)]">
+              arraste para girar, role para aproximar
+            </span>
+          }
+        >
+          <span className="flex items-center gap-1.5">
+            <Box size={13} />
+            Maquete 3D, ligação por ligação
+          </span>
+        </TituloSecao>
+        <Cartao>
+          <p className="mb-4 text-sm text-[var(--texto-fraco)]">
+            O diagrama abaixo mostra o esquema; aqui você vê o objeto. Gire a cena para conferir
+            em que borne cada fio entra de verdade e use a lista para isolar uma ligação de cada
+            vez.
+          </p>
+          <Maquete saida={dispositivo.saida} carga={dispositivo.carga} />
+        </Cartao>
+      </section>
+
+      {!naRede && (
+        <section>
+          <TituloSecao>
+            <span className="flex items-center gap-1.5">
+              <ShoppingCart size={13} />
+              Qual fita comprar, e onde
+            </span>
+          </TituloSecao>
+          <OndeComprar saida={dispositivo.saida} />
+        </section>
+      )}
+
+      <section>
+        <TituloSecao>Diagrama elétrico</TituloSecao>
+        <Cartao>
+          <DiagramaLigacao
+            saida={dispositivo.saida}
+            carga={dispositivo.carga}
+            numLeds={dispositivo.num_leds}
+          />
+        </Cartao>
+      </section>
+
+      <section>
+        <TituloSecao
+          acao={
+            <span className="text-xs text-[var(--texto-fraco)]">clique no número para marcar</span>
+          }
+        >
+          <span className="flex items-center gap-1.5">
+            <Wrench size={13} />
+            Montagem passo a passo
+          </span>
+        </TituloSecao>
+
+        <div className="space-y-3">
+          {passos.map((p, i) => (
+            <Passo key={p.titulo} numero={i + 1} titulo={p.titulo} confere={p.confere}>
+              {p.paragrafos.map((texto) => (
+                <p key={texto}>{texto}</p>
+              ))}
+              {p.comando && <Comando>{p.comando}</Comando>}
+            </Passo>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <TituloSecao>
+          <span className="flex items-center gap-1.5">
+            <Cable size={13} />
+            Pino a pino
+          </span>
+        </TituloSecao>
+        <div className="grid gap-3 2xl:grid-cols-2">
+          {pinos.map((p) => (
+            <Cartao key={p.id} className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              <div className="flex shrink-0 items-center gap-2 sm:w-40">
+                <span className="rounded-md bg-[var(--superficie-2)] px-2 py-1 font-mono text-[13px] font-medium">
+                  {p.rotulo}
+                </span>
+                {!p.obrigatorio && <Selo>opcional</Selo>}
+              </div>
+
+              <div className="flex-1 space-y-1.5">
+                <p className="font-medium">{p.funcao}</p>
+
+                {p.componente && (
+                  <p className="flex items-center gap-1.5 text-sm text-[var(--texto-fraco)]">
+                    <Cable size={14} className="shrink-0" />
+                    vai para {p.componente}
+                    {p.pino_componente && (
+                      <>
+                        , borne <span className="font-mono text-[12px]">{p.pino_componente}</span>
+                      </>
+                    )}
+                    {p.cor_fio && <> · fio {p.cor_fio}</>}
+                  </p>
+                )}
+
+                {p.observacao && (
+                  <p className="flex items-start gap-1.5 text-sm text-[var(--texto-fraco)]">
+                    <Info size={14} className="mt-0.5 shrink-0" />
+                    {p.observacao}
+                  </p>
+                )}
+              </div>
+
+              <div className="shrink-0">
+                <Selo cor={CORES_TIPO[p.tipo].cor}>
+                  {p.tipo === "potencia" && <Zap size={11} />}
+                  {CORES_TIPO[p.tipo].rotulo}
+                </Selo>
+              </div>
+            </Cartao>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <TituloSecao>
+          <span className="flex items-center gap-1.5">
+            <UploadCloud size={13} />
+            Mudei a configuração: preciso regravar a placa?
+          </span>
+        </TituloSecao>
+        <AtualizarPlaca dispositivo={dispositivo} />
+      </section>
+
+      <section>
+        <TituloSecao>
+          <span className="flex items-center gap-1.5">
+            <Terminal size={13} />
+            Comandos que você vai usar
+          </span>
+        </TituloSecao>
+        <Cartao className="space-y-4">
+          {[
+            {
+              titulo: "Preparar o computador, uma vez só",
+              cmd: "./scripts/setup.sh",
+              nota: "instala o arduino-cli, o core do ESP32, as bibliotecas e o pyserial",
+            },
+            {
+              titulo: "Configurar a rede Wi-Fi",
+              cmd: "./scripts/wifi.sh",
+              nota: "pergunta o SSID e a senha, sem exibir a senha na tela",
+            },
+            {
+              titulo: "Gravar o firmware",
+              cmd: ehFita
+                ? "./scripts/gravar.sh rgb"
+                : naRede
+                  ? "./scripts/gravar.sh cafeteira"
+                  : "./scripts/gravar.sh completo",
+              nota: "compila e envia pela USB; segure BOOT se travar em Connecting",
+            },
+            {
+              titulo: "Ver o que a placa está fazendo",
+              cmd: "python3 scripts/boot.py",
+              nota: "reseta e mostra o boot inteiro com o tempo de cada linha",
+            },
+            ...(ehFita
+              ? []
+              : [
+                  {
+                    titulo: "Testar o relé pelo ouvido",
+                    cmd: "node scripts/testar-rele.mjs",
+                    nota: "alterna algumas vezes; o clique diz se o controle está bom",
+                  },
+                ]),
+          ].map((c) => (
+            <div key={c.titulo}>
+              <p className="mb-1.5 text-sm font-medium">{c.titulo}</p>
+              <Comando>{c.cmd}</Comando>
+              <p className="mt-1 text-xs text-[var(--texto-fraco)]">{c.nota}</p>
+            </div>
+          ))}
+        </Cartao>
+      </section>
+
+      <section>
+        <TituloSecao>Quando não funciona</TituloSecao>
+        <Cartao className="py-0">
+          {sintomas.map((s) => (
+            <Sintoma key={s.titulo} titulo={s.titulo}>
+              <p>
+                <span className="font-medium text-[var(--texto)]">Causa provável: </span>
+                {s.causa}
+              </p>
+              <p>
+                <span className="font-medium text-[var(--texto)]">O que fazer: </span>
+                {s.solucao}
+              </p>
+            </Sintoma>
+          ))}
+        </Cartao>
+      </section>
+
+      <Cartao>
+        <p className="flex items-start gap-2 text-sm text-[var(--texto-fraco)]">
+          <Info size={15} className="mt-0.5 shrink-0 text-[var(--acento)]" />
+          <span>
+            Trocou de hardware? Ajuste o tipo de saída em{" "}
+            <Link to="/configuracoes" className="underline underline-offset-4">
+              Ajustes
+            </Link>{" "}
+            e esta tela inteira muda: foto, maquete, diagrama, pinagem, passo a passo e
+            diagnóstico.
+          </span>
+        </p>
+      </Cartao>
+    </div>
+  );
+}

@@ -17,6 +17,7 @@ export const PILHA: Componente[] = [
   { nome: "Next.js", versao: "16", papel: "painel web e API" },
   { nome: "React", versao: "19", papel: "interface do painel" },
   { nome: "Expo", versao: "SDK 54", papel: "aplicativo iOS e Android" },
+  { nome: "Tauri", versao: "2", papel: "aplicativo de computador" },
   { nome: "Supabase", versao: "Postgres 17", papel: "banco, autenticação e tempo real" },
   { nome: "Mosquitto", versao: "2.1 na VPS", papel: "broker MQTT" },
   { nome: "Sinric Pro", versao: "SDK 4.1", papel: "ponte com a Alexa" },
@@ -43,6 +44,7 @@ export const HISTORICO: Mudanca[] = [
       "Documentação com arquitetura, latências, API, variáveis e glossário",
       "Correção: o menu do celular abria preso na faixa do cabeçalho e vinha vazio",
       "Correção: o aplicativo enxergava só o primeiro aparelho e ignorava a cafeteira",
+      "Aplicativo de computador em Tauri, com bandeja, avisos e as mesmas onze rotas",
     ],
   },
   {

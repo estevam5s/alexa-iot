@@ -14,6 +14,10 @@
  */
 
 export const CONTA_EXPO = "estevam5s";
+export const REPOSITORIO = "estevam5s/alexa-iot";
+
+/** Versão do aplicativo de computador, casada com desktop/package.json. */
+export const VERSAO_DESKTOP = "1.5.0";
 export const PROJETO_EXPO = "controle-iot";
 
 export type Plataforma = {
@@ -35,9 +39,9 @@ export function paginaDoBuild(id: string) {
 
 export const ANDROID = {
   build: "87d95785-9b20-4078-a1d3-af629693afdc",
-  arquivo: "https://expo.dev/artifacts/eas/LlHtwW6hkq8GFKz8Ho5m6NM3YRcEyl9Dfw6oNMP0LAI.apk",
+  arquivo: "https://expo.dev/artifacts/eas/idslaxayjGcsO4Cx5WY38Jsa230MYpDoL2uNc605zig.apk",
   versao: "1.0.0",
-  tamanho: "cerca de 70 MB",
+  tamanho: "84 MB",
 };
 
 export const PLATAFORMAS: Plataforma[] = [
@@ -73,10 +77,44 @@ export const PLATAFORMAS: Plataforma[] = [
   {
     id: "desktop",
     nome: "Windows, Linux e macOS",
-    detalhe: "Aplicativo de desktop.",
-    estado: "indisponivel",
+    detalhe: "Janela própria, com ícone na bandeja e avisos do sistema.",
+    estado: "disponivel",
+    versao: VERSAO_DESKTOP,
+    tamanho: "cerca de 6 MB",
+    link: `https://github.com/${REPOSITORIO}/releases/latest`,
     observacao:
-      "Ainda não existe. O painel web já roda em qualquer computador e faz tudo o que o app faz; um executável só acrescentaria atalho e notificação nativa. Se sair, será empacotando o painel com Tauri.",
+      "Feito com Tauri, então o instalador tem alguns megabytes em vez de centenas: a janela usa a webview que já vem no sistema. Fechar recolhe para a bandeja, e o aplicativo avisa quando um aparelho cai.",
+  },
+];
+
+/**
+ * Um arquivo por sistema.
+ *
+ * Não existe instalador único: o Tauri linka contra a webview nativa de cada
+ * sistema, e nenhuma delas cruza compilação a partir de outra. Os três primeiros
+ * saem da CI em runners nativos; o Arch usa PKGBUILD, que é o caminho da
+ * distribuição.
+ */
+export const ARQUIVOS_DESKTOP = [
+  {
+    sistema: "macOS",
+    arquivo: ".dmg",
+    nota: "Universal: funciona em Apple Silicon e Intel. Na primeira vez, clique com o botão direito e escolha Abrir.",
+  },
+  {
+    sistema: "Windows",
+    arquivo: ".msi ou .exe",
+    nota: "O MSI instala para todos os usuários; o .exe do NSIS instala só para você, sem pedir administrador.",
+  },
+  {
+    sistema: "Linux",
+    arquivo: ".AppImage, .deb ou .rpm",
+    nota: "O AppImage roda sem instalar. O deb serve Debian e Ubuntu; o rpm, Fedora e openSUSE.",
+  },
+  {
+    sistema: "Arch Linux",
+    arquivo: "PKGBUILD",
+    nota: "Compila da fonte e integra ao pacman, que é o jeito da distribuição. Está em desktop/src-tauri/empacotamento/arch.",
   },
 ];
 

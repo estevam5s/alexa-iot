@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+# Artefatos do Rust: o target/ passa de um gigabyte e é regenerável.
+src-tauri/target/
+src-tauri/gen/
+
+.DS_Store

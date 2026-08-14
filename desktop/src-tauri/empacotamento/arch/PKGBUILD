@@ -1,0 +1,84 @@
+# Maintainer: Estevam Souza <contato@estevamsouza.com.br>
+#
+# Arch não é atendido pelos alvos nativos do Tauri, que geram deb, rpm e
+# AppImage. O caminho idiomático da distribuição é um PKGBUILD: ele compila da
+# fonte com as dependências corretas e integra ao pacman como qualquer outro
+# programa, o que o AppImage não faz.
+#
+# Para gerar o pacote:
+#
+#   cd desktop/src-tauri/empacotamento/arch
+#   makepkg -si
+#
+# Para publicar no AUR, este arquivo vira o repositório do pacote
+# `alexaiot-bin` ou `alexaiot`, com o .SRCINFO gerado por `makepkg --printsrcinfo`.
+
+pkgname=alexaiot
+pkgver=1.5.0
+pkgrel=1
+pkgdesc="Controle da fita de LED e da cafeteira por ESP32, com Alexa, agenda e telemetria"
+arch=('x86_64' 'aarch64')
+url="https://github.com/estevam5s/alexa-iot"
+license=('MIT')
+
+# webkit2gtk-4.1 é a webview que o Tauri usa no Linux; libappindicator dá o
+# ícone de bandeja, sem o qual o aplicativo abre mas some ao fechar a janela.
+depends=(
+  'webkit2gtk-4.1'
+  'gtk3'
+  'libappindicator-gtk3'
+  'openssl'
+  'libsoup3'
+)
+
+makedepends=(
+  'rust'
+  'cargo'
+  'nodejs>=20'
+  'npm'
+  'pkgconf'
+  'git'
+)
+
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$srcdir/alexa-iot-$pkgver/desktop"
+  npm ci
+}
+
+build() {
+  cd "$srcdir/alexa-iot-$pkgver/desktop"
+
+  # As credenciais públicas do Supabase entram em tempo de compilação, como no
+  # painel e no aplicativo de celular. A chave anon não abre nada sozinha: a
+  # RLS exige um usuário autenticado.
+  if [[ -f .env ]]; then
+    echo "==> usando o .env presente"
+  else
+    cp .env.example .env
+    echo "==> ATENÇÃO: compilando com .env.example. Preencha antes de usar."
+  fi
+
+  npm run build
+  cd src-tauri
+  cargo build --release --locked
+}
+
+package() {
+  cd "$srcdir/alexa-iot-$pkgver/desktop/src-tauri"
+
+  install -Dm755 "target/release/alexaiot" "$pkgdir/usr/bin/alexaiot"
+
+  install -Dm644 "icons/128x128.png" \
+    "$pkgdir/usr/share/icons/hicolor/128x128/apps/alexaiot.png"
+  install -Dm644 "icons/32x32.png" \
+    "$pkgdir/usr/share/icons/hicolor/32x32/apps/alexaiot.png"
+  install -Dm644 "icons/icon.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/alexaiot.png"
+
+  install -Dm644 "empacotamento/arch/alexaiot.desktop" \
+    "$pkgdir/usr/share/applications/alexaiot.desktop"
+}

@@ -29,7 +29,8 @@ histórico, telemetria e agendamentos que rodam sozinhos.
 [Guia de montagem](docs/hardware.md) ·
 [Comandos de voz](docs/alexa.md) ·
 [Broker MQTT](docs/mqtt.md) ·
-[Trocar de conta Sinric](docs/trocar-conta-sinric.md)
+[Trocar de conta Sinric](docs/trocar-conta-sinric.md) ·
+[App de computador](desktop/README.md)
 
 </div>
 
@@ -77,7 +78,8 @@ uma ligação por vez: em **Ligação**, logo acima do diagrama elétrico.
 ```
 logo.png                arte original da marca, fora do versionamento
 web/                    painel Next.js 16 (App Router, Tailwind 4, Supabase, MQTT)
-App/                    app móvel React Native com Expo SDK 57
+App/                    app móvel React Native com Expo SDK 54
+desktop/                app de computador em Tauri 2, reusando os componentes do painel
 supabase/*.sql          schema, RLS, seed e realtime, aplicados por script
 firmware/luz-rgb/       fita WS2812B: cor, brilho e efeitos, com Alexa e MQTT
 firmware/cafeteira/     cafeteira no segundo ESP32, mesmo desenho do relé

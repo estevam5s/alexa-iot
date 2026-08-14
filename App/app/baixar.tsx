@@ -56,8 +56,9 @@ const PLATAFORMAS: Plataforma[] = [
     id: "desktop",
     nome: "Windows, Linux e macOS",
     detalhe:
-      "Ainda não existe. O painel web já roda em qualquer computador e faz tudo o que este app faz; um executável só acrescentaria atalho e notificação nativa.",
-    estado: "indisponivel",
+      "Janela própria, com ícone na bandeja e avisos do sistema. Feita com Tauri, então o instalador tem alguns megabytes em vez de centenas. Um arquivo por sistema: .dmg, .msi, .AppImage/.deb/.rpm e PKGBUILD no Arch.",
+    estado: "disponivel",
+    link: "https://github.com/estevam5s/alexa-iot/releases/latest",
     icone: Monitor,
   },
 ];

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useEstadoAoVivo } from "@/lib/estado-ao-vivo";
 import type { Ajuste } from "@/lib/mqtt";
-import { Botao, Cartao, Selo, cn } from "@/components/ui";
+import { Botao, Cartao, Selo } from "@/components/ui";
 import ControlesDeCor from "@/components/cores";
 import type { Dispositivo, Efeito } from "@/lib/tipos";
 
