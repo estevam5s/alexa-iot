@@ -1853,6 +1853,46 @@ export const README: SecaoReadme[] = [
         "texto": [
           {
             "t": "texto",
+            "v": "!"
+          },
+          {
+            "t": "link",
+            "v": "Três fios, três destinos diferentes",
+            "href": "docs/img/ligacao-fita-3-fios.png"
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "A confusão mais comum é tratar energia e dado como a mesma coisa. A fita precisa das duas, e elas vêm de lugares diferentes: os 12V da fonte, o dado do ESP32. O ESP32 não tem 12V para dar e nunca vai ter — sem a fonte, nenhuma cor acende."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "O vermelho da fita "
+          },
+          {
+            "t": "forte",
+            "v": "nunca"
+          },
+          {
+            "t": "texto",
+            "v": " encosta no ESP32. O único fio que os dois compartilham é o terra, e compartilhar o terra não é detalhe: o dado é uma tensão, e tensão só existe comparada com alguma coisa. Sem terra em comum, a fita recebe sinal sem referência e ignora tudo."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
             "v": "Duas causas já aconteceram neste projeto, e nenhuma das duas dá erro em lugar nenhum — é o que torna as duas difíceis."
           }
         ]
