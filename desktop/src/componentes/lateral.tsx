@@ -46,12 +46,20 @@ export default function Lateral() {
       style={{ paddingTop: "calc(var(--altura-titulo) + 1rem)" }}
     >
       {/* Arrastar pela lateral move a janela, como em qualquer aplicativo. */}
+      {/*
+        Recolhida a barra tem 68px e sobram 52 úteis; logo e botão lado a lado
+        pedem 65 e um acabava por cima do outro. Empilhados, cada um fica no
+        seu lugar.
+      */}
       <div
         data-tauri-drag-region
-        className={cn("mb-4 flex items-center", recolhida ? "justify-center px-2" : "px-4")}
+        className={cn(
+          "mb-4 flex",
+          recolhida ? "flex-col items-center gap-2 px-2" : "items-center px-4",
+        )}
       >
         {recolhida ? (
-          <Marca tamanho={28} />
+          <Marca tamanho={30} />
         ) : (
           <span className="flex-1">
             <MarcaComNome tamanho={28} />
@@ -83,13 +91,19 @@ export default function Lateral() {
           </span>
         </div>
       ) : (
-        <div className="mb-4 flex justify-center" title={`${online}/${dispositivos.length} online`}>
+        <div
+          className="mx-2 mb-4 flex items-center justify-center gap-1 rounded-lg bg-[var(--superficie-2)] py-1.5"
+          title={`${online} de ${dispositivos.length} online`}
+        >
           <span
             className={cn(
-              "size-2 rounded-full",
+              "size-1.5 shrink-0 rounded-full",
               online > 0 ? "bg-[var(--aceso)] pulsando" : "bg-[var(--apagado)]",
             )}
           />
+          <span className="text-[11px] font-medium tabular-nums text-[var(--texto-fraco)]">
+            {online}/{dispositivos.length}
+          </span>
         </div>
       )}
 

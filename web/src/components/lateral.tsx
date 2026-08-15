@@ -164,16 +164,25 @@ export function BarraLateral({
         recolhida ? "w-[68px]" : "w-[252px]",
       )}
     >
-      <div className={cn("mb-4 flex items-center", recolhida ? "justify-center px-2" : "px-5")}>
-        {!recolhida ? (
-          <Link href="/painel" className="flex flex-1 items-center">
-            <MarcaComNome tamanho={30} />
-          </Link>
-        ) : (
-          <Link href="/painel" className="mr-1" title="AlexaIoT">
-            <Marca tamanho={28} />
-          </Link>
+      {/*
+        Recolhida, a barra tem 68px úteis. Logo e botão cabem lado a lado, mas
+        ficam encostados um no outro e desalinhados do resto da coluna, que é
+        toda centrada. Empilhados, os dois seguem o mesmo eixo dos ícones de
+        navegação e a marca continua servindo de atalho para o painel.
+      */}
+      <div
+        className={cn(
+          "mb-4 flex",
+          recolhida ? "flex-col items-center gap-2 px-2" : "items-center px-5",
         )}
+      >
+        <Link
+          href="/painel"
+          className={cn("flex items-center", !recolhida && "flex-1")}
+          title={recolhida ? "AlexaIoT" : undefined}
+        >
+          {recolhida ? <Marca tamanho={30} /> : <MarcaComNome tamanho={30} />}
+        </Link>
         <button
           type="button"
           onClick={alternar}
@@ -201,13 +210,21 @@ export function BarraLateral({
           </span>
         </div>
       ) : (
-        <div className="mb-4 flex justify-center" title={`${resumo.online}/${resumo.total} online`}>
+        // Recolhida, um ponto sozinho não diz nada. O número cabe e responde a
+        // pergunta que o ponto só insinuava.
+        <div
+          className="mx-2 mb-4 flex items-center justify-center gap-1 rounded-lg bg-[var(--superficie-2)] py-1.5"
+          title={`${resumo.online} de ${resumo.total} online`}
+        >
           <span
             className={cn(
-              "size-2 rounded-full",
+              "size-1.5 shrink-0 rounded-full",
               resumo.online > 0 ? "bg-[var(--aceso)]" : "bg-[var(--apagado)]",
             )}
           />
+          <span className="text-[11px] font-medium tabular-nums text-[var(--texto-fraco)]">
+            {resumo.online}/{resumo.total}
+          </span>
         </div>
       )}
 

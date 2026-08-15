@@ -34,6 +34,7 @@ import {
   SINTOMAS_TOMADA,
   SINTOMAS_WS2812,
 } from "@/lib/guia-montagem";
+import { acharFita } from "@/lib/fitas";
 import type { Dispositivo, Pino } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Ligação" };
@@ -90,14 +91,14 @@ export default async function PaginaHardware({
   const naRede = dispositivo.carga === "rede_eletrica";
 
   const materiais = ehFita
-    ? dispositivo.chip_fita === "ws2811"
+    ? (acharFita(dispositivo.chip_fita)?.tensao ?? 5) >= 12
       ? MATERIAIS_WS2811
       : MATERIAIS_WS2812
     : naRede
       ? MATERIAIS_TOMADA
       : MATERIAIS_RELE;
   const passos = ehFita
-    ? dispositivo.chip_fita === "ws2811"
+    ? (acharFita(dispositivo.chip_fita)?.tensao ?? 5) >= 12
       ? PASSOS_WS2811
       : PASSOS_WS2812
     : naRede
@@ -142,7 +143,7 @@ export default async function PaginaHardware({
           <FotoMontagem
             src={
               ehFita
-                ? dispositivo.chip_fita === "ws2811"
+                ? (acharFita(dispositivo.chip_fita)?.tensao ?? 5) >= 12
                   ? "/ligacao-ws2811.jpg"
                   : "/setup-ws2812.jpg"
                 : naRede
@@ -161,7 +162,7 @@ export default async function PaginaHardware({
             legenda={
               naRede
                 ? "Clique para ampliar. Repare que só o fio de fase passa pelo relé: neutro e terra vão direto para a cafeteira."
-                : ehFita && dispositivo.chip_fita === "ws2811"
+                : ehFita && (acharFita(dispositivo.chip_fita)?.tensao ?? 5) >= 12
                   ? "Clique para ampliar. Os números são a ordem de montagem, e a fonte só entra na tomada no último."
                   : "Clique para ampliar e ler as etiquetas de cada ligação."
             }

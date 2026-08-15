@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { FITAS, acharFita } from "@/lib/fitas";
 
 export type EstadoForm = { erro?: string; ok?: string };
 
@@ -37,9 +38,14 @@ function lerCampos(dados: FormData) {
       | "rele"
       | "ws2812",
     gpio_saida: numero("gpio_saida", 26),
-    chip_fita: (String(dados.get("chip_fita") ?? "ws2812b") === "ws2811"
-      ? "ws2811"
-      : "ws2812b") as "ws2812b" | "ws2811",
+    chip_fita: texto("chip_fita") ?? "ws2812b",
+    leds_por_metro: numero("leds_por_metro", 60),
+    metros_fita: Number(numero("metros_fita", 1).toFixed(2)),
+    // Só as fitas com relógio usam o segundo pino; nas outras a coluna fica nula.
+    gpio_relogio: (() => {
+      const v = texto("gpio_relogio");
+      return v === null ? null : Number(v);
+    })(),
     rele_ativo_baixo: dados.get("rele_ativo_baixo") === "on",
     num_leds: numero("num_leds", 60),
     wifi_ssid: texto("wifi_ssid"),
@@ -62,6 +68,19 @@ function validar(c: ReturnType<typeof lerCampos>): string | null {
     return "Os GPIOs 6 a 11 são usados pela memória flash e não podem ser saída.";
   if (c.gpio_saida >= 34) return "Os GPIOs 34 a 39 são apenas de entrada.";
   if (c.mqtt_porta < 1 || c.mqtt_porta > 65535) return "Porta MQTT inválida.";
+
+  if (!acharFita(c.chip_fita))
+    return `Fita desconhecida. As aceitas são: ${FITAS.map((f) => f.nome).join(", ")}.`;
+
+  if (c.gpio_relogio != null) {
+    if (c.gpio_relogio < 0 || c.gpio_relogio > 39)
+      return "O GPIO do relógio precisa estar entre 0 e 39.";
+    if ([6, 7, 8, 9, 10, 11].includes(c.gpio_relogio))
+      return "Os GPIOs 6 a 11 são da memória flash e não servem para o relógio.";
+    if (c.gpio_relogio >= 34) return "Os GPIOs 34 a 39 são apenas de entrada.";
+    if (c.gpio_relogio === c.gpio_saida)
+      return "O relógio precisa de um pino diferente do dado.";
+  }
   if (c.saida === "ws2812" && (c.num_leds < 1 || c.num_leds > 1000))
     return "A quantidade de LEDs precisa estar entre 1 e 1000.";
   return null;

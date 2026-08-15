@@ -1,3 +1,5 @@
+import { acharFita } from "@/lib/fitas";
+
 /**
  * Diagramas de ligação em SVG. Feitos à mão em vez de imagem para acompanhar o
  * tema claro e escuro e continuar legíveis em qualquer tamanho de tela.
@@ -415,12 +417,18 @@ export default function DiagramaLigacao({
   saida?: "rele" | "ws2812";
   carga?: "baixa_tensao" | "rede_eletrica";
   numLeds?: number;
-  chip?: "ws2812b" | "ws2811";
+  chip?: string;
 }) {
+  // O desenho muda com a tensão, não com o nome do chip: o que importa é se a
+  // fonte pode encostar no ESP32 ou não. Uma fita nova de 12V no catálogo já
+  // cai no diagrama certo sem tocar aqui.
+  const fita = acharFita(chip);
+  const emDozeVolts = (fita?.tensao ?? 5) >= 12;
+
   return (
     <div className="overflow-x-auto">
       {saida === "ws2812" ? (
-        chip === "ws2811" ? (
+        emDozeVolts ? (
           <DiagramaFita12V numLeds={numLeds} />
         ) : (
           <DiagramaFita numLeds={numLeds} />

@@ -32,8 +32,12 @@ export type Dispositivo = {
   ip_publico: string | null;
   status: StatusDispositivo;
   saida: "rele" | "ws2812";
-  /** ws2812b: fita de 5V, 1 LED por pixel. ws2811: fita de 12V, 3 LEDs por pixel. */
-  chip_fita: "ws2812b" | "ws2811";
+  /** Identificador do catálogo em `@/lib/fitas`: ws2812b, ws2811, ws2815, sk6812... */
+  chip_fita: string;
+  leds_por_metro: number;
+  metros_fita: number;
+  /** Só nas fitas com relógio separado do dado. */
+  gpio_relogio: number | null;
   /** baixa_tensao: 5V ou 12V. rede_eletrica: 127V ou 220V, exige cuidado. */
   carga: "baixa_tensao" | "rede_eletrica";
   ligado: boolean;
