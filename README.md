@@ -102,6 +102,7 @@ supabase/*.sql          schema, RLS, seed e realtime, aplicados por script
 firmware/luz-rgb/       fita WS2812B: cor, brilho e efeitos, com Alexa e MQTT
 firmware/cafeteira/     cafeteira no segundo ESP32, mesmo desenho do relé
 firmware/diagnostico-rele/  varre os GPIOs para achar o pino do relé
+firmware/diagnostico-fita/  varre os GPIOs para achar o pino de dados da fita
 firmware/luz-completo/  relé com Alexa + MQTT + telemetria
 firmware/luz-sinric/    relé só com Alexa, sem painel
 firmware/luz-alexa/     relé só na rede local, emula Philips Hue, sem nuvem
@@ -434,6 +435,25 @@ estar quebrada: o driver RMT4 da 3.10 não compila — referencia
 `ChannelEngineRMT4::create()`, que não existe. Esse caminho apodreceu porque o
 IDF 4 saiu de suporte. Subir a FastLED só vale junto com o core 3.x, que usa
 RMT5.
+
+### Descobrir em que pino o dado está
+
+```bash
+./scripts/gravar.sh diagnostico-fita
+./scripts/monitor.sh
+```
+
+Registra a fita em 17 GPIOs e acende um de cada vez, dois segundos e meio cada,
+anunciando no serial qual está ativo. Você olha para a fita; quando ela acender,
+o pino escrito na tela é onde o fio realmente está. Não usa Wi-Fi, MQTT nem
+banco: se acender aqui, o problema estava na configuração; se não acender em
+nenhum pino, o problema é físico.
+
+A cor é branco de propósito — branco é os três canais no máximo, então independe
+da ordem de cores. A segunda rodada acende só três pixels: se a fita reagir nela
+e ficar apagada na primeira, o dado chega e o que falta é corrente.
+
+Terminado, volte para o firmware de verdade com `./scripts/gravar.sh rgb`.
 
 ### Testar sem depender do painel
 

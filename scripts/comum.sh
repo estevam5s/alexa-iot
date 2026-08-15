@@ -79,6 +79,13 @@ escolher_sketch() {
         --board-options "PartitionScheme=min_spiffs"
       )
       ;;
+    diagnostico-fita|diag-fita)
+      SKETCH="$RAIZ/firmware/diagnostico-fita"
+      BUILD="$RAIZ/.build-diag-fita"
+      # Sem rede e sem credencial: é só varredura de pino com a FastLED.
+      ARQ_SECRETS=""
+      EXTRA_FLAGS=()
+      ;;
     diagnostico|diag)
       SKETCH="$RAIZ/firmware/diagnostico-rele"
       BUILD="$RAIZ/.build-diag"
@@ -147,7 +154,7 @@ escolher_sketch() {
       ;;
     *)
       echo "Firmware desconhecido: $alvo" >&2
-      echo "Placas em uso: alexa, sinric, completo, rgb, cafeteira, diagnostico" >&2
+      echo "Placas em uso: alexa, sinric, completo, rgb, cafeteira, diagnostico, diagnostico-fita" >&2
       echo "Integrações:   temperatura, presenca, fechadura, tomada, ar, ar-descobrir, camera" >&2
       exit 1
       ;;

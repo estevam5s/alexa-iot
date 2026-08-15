@@ -370,7 +370,7 @@ export const README: SecaoReadme[] = [
       {
         "tipo": "codigo",
         "lingua": "",
-        "texto": "logo.png                arte original da marca, fora do versionamento\nweb/                    painel Next.js 16 (App Router, Tailwind 4, Supabase, MQTT)\nApp/                    app móvel React Native com Expo SDK 54\ndesktop/                app de computador em Tauri 2, reusando os componentes do painel\nsupabase/*.sql          schema, RLS, seed e realtime, aplicados por script\nfirmware/luz-rgb/       fita WS2812B: cor, brilho e efeitos, com Alexa e MQTT\nfirmware/cafeteira/     cafeteira no segundo ESP32, mesmo desenho do relé\nfirmware/diagnostico-rele/  varre os GPIOs para achar o pino do relé\nfirmware/luz-completo/  relé com Alexa + MQTT + telemetria\nfirmware/luz-sinric/    relé só com Alexa, sem painel\nfirmware/luz-alexa/     relé só na rede local, emula Philips Hue, sem nuvem\nscripts/                setup, wifi, compilar, gravar, monitor, boot, sinric, supabase\ndocs/hardware.md        fiação, dimensionamento da fonte e cuidados\ndocs/alexa.md           os três caminhos para ligar a Alexa, com prós e contras\ndocs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás\ndocs/trocar-conta-sinric.md  roteiro para migrar de conta do Sinric Pro e da Amazon\nhardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador que confere a malha\nfirmware/integracoes/   aparelhos para as placas que ainda vão chegar, com a base compartilhada"
+        "texto": "logo.png                arte original da marca, fora do versionamento\nweb/                    painel Next.js 16 (App Router, Tailwind 4, Supabase, MQTT)\nApp/                    app móvel React Native com Expo SDK 54\ndesktop/                app de computador em Tauri 2, reusando os componentes do painel\nsupabase/*.sql          schema, RLS, seed e realtime, aplicados por script\nfirmware/luz-rgb/       fita WS2812B: cor, brilho e efeitos, com Alexa e MQTT\nfirmware/cafeteira/     cafeteira no segundo ESP32, mesmo desenho do relé\nfirmware/diagnostico-rele/  varre os GPIOs para achar o pino do relé\nfirmware/diagnostico-fita/  varre os GPIOs para achar o pino de dados da fita\nfirmware/luz-completo/  relé com Alexa + MQTT + telemetria\nfirmware/luz-sinric/    relé só com Alexa, sem painel\nfirmware/luz-alexa/     relé só na rede local, emula Philips Hue, sem nuvem\nscripts/                setup, wifi, compilar, gravar, monitor, boot, sinric, supabase\ndocs/hardware.md        fiação, dimensionamento da fonte e cuidados\ndocs/alexa.md           os três caminhos para ligar a Alexa, com prós e contras\ndocs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás\ndocs/trocar-conta-sinric.md  roteiro para migrar de conta do Sinric Pro e da Amazon\nhardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador que confere a malha\nfirmware/integracoes/   aparelhos para as placas que ainda vão chegar, com a base compartilhada"
       }
     ]
   },
@@ -1987,6 +1987,50 @@ export const README: SecaoReadme[] = [
           {
             "t": "texto",
             "v": ", que não existe. Esse caminho apodreceu porque o IDF 4 saiu de suporte. Subir a FastLED só vale junto com o core 3.x, que usa RMT5."
+          }
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "Descobrir em que pino o dado está"
+      },
+      {
+        "tipo": "codigo",
+        "lingua": "bash",
+        "texto": "./scripts/gravar.sh diagnostico-fita\n./scripts/monitor.sh"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Registra a fita em 17 GPIOs e acende um de cada vez, dois segundos e meio cada, anunciando no serial qual está ativo. Você olha para a fita; quando ela acender, o pino escrito na tela é onde o fio realmente está. Não usa Wi-Fi, MQTT nem banco: se acender aqui, o problema estava na configuração; se não acender em nenhum pino, o problema é físico."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "A cor é branco de propósito — branco é os três canais no máximo, então independe da ordem de cores. A segunda rodada acende só três pixels: se a fita reagir nela e ficar apagada na primeira, o dado chega e o que falta é corrente."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Terminado, volte para o firmware de verdade com "
+          },
+          {
+            "t": "codigo",
+            "v": "./scripts/gravar.sh rgb"
+          },
+          {
+            "t": "texto",
+            "v": "."
           }
         ]
       },
