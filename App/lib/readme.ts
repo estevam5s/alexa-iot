@@ -1845,6 +1845,305 @@ export const README: SecaoReadme[] = [
     ]
   },
   {
+    "id": "quando-a-fita-nao-acende",
+    "titulo": "Quando a fita não acende",
+    "blocos": [
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Duas causas já aconteceram neste projeto, e nenhuma das duas dá erro em lugar nenhum — é o que torna as duas difíceis."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "forte",
+            "v": "A placa estava com o firmware do relé."
+          },
+          {
+            "t": "texto",
+            "v": " O "
+          },
+          {
+            "t": "codigo",
+            "v": "luz-completo"
+          },
+          {
+            "t": "texto",
+            "v": " liga e desliga um GPIO; ele nunca emite dados de WS2811. Com ele gravado, nenhuma fiação faz a fita responder. O jeito de conferir é o banner no boot:"
+          }
+        ]
+      },
+      {
+        "tipo": "codigo",
+        "lingua": "",
+        "texto": "=== Fita de LED: Alexa + MQTT + Supabase ===   -> relé,  errado para a fita\n=== Fita endereçável: cor, brilho e efeitos ===  -> certo"
+      },
+      {
+        "tipo": "codigo",
+        "lingua": "bash",
+        "texto": "python3 scripts/boot.py     # reseta e mostra o banner\n./scripts/gravar.sh rgb     # grava o certo"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "forte",
+            "v": "A FastLED estava no driver errado."
+          },
+          {
+            "t": "texto",
+            "v": " A versão está presa em 3.7.8 no "
+          },
+          {
+            "t": "codigo",
+            "v": "setup.sh"
+          },
+          {
+            "t": "texto",
+            "v": ", e a versão importa. Da 3.9 em diante ela decide se pode usar a RMT do ESP32 assim:"
+          }
+        ]
+      },
+      {
+        "tipo": "codigo",
+        "lingua": "c",
+        "texto": "#define FASTLED_ESP32_HAS_RMT SOC_RMT_SUPPORTED"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "codigo",
+            "v": "SOC_RMT_SUPPORTED"
+          },
+          {
+            "t": "texto",
+            "v": " nasceu no ESP-IDF 5. No core 2.0.17 o "
+          },
+          {
+            "t": "codigo",
+            "v": "soc_caps.h"
+          },
+          {
+            "t": "texto",
+            "v": " tem "
+          },
+          {
+            "t": "codigo",
+            "v": "SOC_RMT_GROUPS"
+          },
+          {
+            "t": "texto",
+            "v": ", "
+          },
+          {
+            "t": "codigo",
+            "v": "SOC_RMT_CHANNELS_PER_GROUP"
+          },
+          {
+            "t": "texto",
+            "v": " e mais uma dúzia de irmãos, mas não esse. Num "
+          },
+          {
+            "t": "codigo",
+            "v": "#if"
+          },
+          {
+            "t": "texto",
+            "v": ", macro que não existe vale zero: a FastLED conclui que a placa não tem RMT e cai num controlador que gera os pulsos batendo o pino na unha. WS2811 lê cada bit pelo tempo que a linha fica alta, em centenas de nanossegundos, e um laço em C interrompido pelo Wi-Fi não segura isso — a fita fica apagada e o firmware acha que escreveu. Escreveu mesmo; ninguém do outro lado entendeu."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "O aviso aparece no boot, e é só ele:"
+          }
+        ]
+      },
+      {
+        "tipo": "codigo",
+        "lingua": "",
+        "texto": "WARN: Using GENERIC fallback clockless controller - platform-specific driver not available!"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Definir a macro na mão destrava a detecção, mas aí aparece o motivo real de ela estar quebrada: o driver RMT4 da 3.10 não compila — referencia "
+          },
+          {
+            "t": "codigo",
+            "v": "ChannelEngineRMT4::create()"
+          },
+          {
+            "t": "texto",
+            "v": ", que não existe. Esse caminho apodreceu porque o IDF 4 saiu de suporte. Subir a FastLED só vale junto com o core 3.x, que usa RMT5."
+          }
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "Testar sem depender do painel"
+      },
+      {
+        "tipo": "codigo",
+        "lingua": "bash",
+        "texto": "node scripts/testar-fita.mjs"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Publica vermelho, verde, azul, arco-íris e branco pleno, três segundos cada. A ordem é proposital: as cores puras revelam ordem de cores trocada (se o painel manda vermelho e sai azul, é "
+          },
+          {
+            "t": "codigo",
+            "v": "ORDEM_CORES"
+          },
+          {
+            "t": "texto",
+            "v": " no "
+          },
+          {
+            "t": "codigo",
+            "v": "luz-rgb.ino"
+          },
+          {
+            "t": "texto",
+            "v": "), e o branco no fim é o teste de fonte, porque é o estado que mais puxa corrente."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Se a sequência rodar até o fim e a fita continuar apagada, o que falta está no fio ou na fonte:"
+          }
+        ]
+      },
+      {
+        "tipo": "tabela",
+        "cabecalho": [
+          [
+            {
+              "t": "texto",
+              "v": "Sintoma"
+            }
+          ],
+          [
+            {
+              "t": "texto",
+              "v": "Onde olhar"
+            }
+          ]
+        ],
+        "linhas": [
+          [
+            [
+              {
+                "t": "texto",
+                "v": "nada acende"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "os 12V da fita, e o terra comum entre fonte e ESP32"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "texto",
+                "v": "acende na cor errada"
+              }
+            ],
+            [
+              {
+                "t": "codigo",
+                "v": "ORDEM_CORES"
+              },
+              {
+                "t": "texto",
+                "v": " no "
+              },
+              {
+                "t": "codigo",
+                "v": "luz-rgb.ino"
+              },
+              {
+                "t": "texto",
+                "v": ": BRG, RGB ou GRB"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "texto",
+                "v": "só os primeiros LEDs"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "fonte fraca, ou "
+              },
+              {
+                "t": "codigo",
+                "v": "NUM_LEDS"
+              },
+              {
+                "t": "texto",
+                "v": " menor que a fita"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "texto",
+                "v": "pisca no branco"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "fonte no limite; baixe "
+              },
+              {
+                "t": "codigo",
+                "v": "LIMITE_MILIAMPERES"
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "O terra comum é o esquecimento mais comum: o dado do ESP32 só faz sentido para a fita se os dois compartilharem o GND. Só o fio de dados não basta."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "quando-o-rele-nao-aciona",
     "titulo": "Quando o relé não aciona",
     "blocos": [

@@ -66,6 +66,14 @@ escolher_sketch() {
       ARQ_SECRETS="$SKETCH/secrets-rgb.h"
       # FastLED somada a SinricPro e TLS passa de 1,3 MB e não cabe na partição
       # padrão. O esquema min_spiffs dá 1,9 MB para a aplicação e mantém OTA.
+      #
+      # As duas macros da FastLED são o que faz a fita acender; o cabeçalho do
+      # luz-rgb.ino conta a história inteira. Resumo: a FastLED 3.10 pergunta por
+      # SOC_RMT_SUPPORTED, que só existe do ESP-IDF 5 em diante, conclui que a
+      # placa não tem RMT e cai num driver que bate o pino na unha — timing que o
+      # Wi-Fi atrapalha e a fita não entende. Precisa ser -D na linha de comando,
+      # e não #define no sketch, porque os .cpp da própria FastLED são compilados
+      # à parte e também precisam enxergar.
       EXTRA_FLAGS=(
         --build-property "compiler.cpp.extra_flags=-std=gnu++17"
         --board-options "PartitionScheme=min_spiffs"

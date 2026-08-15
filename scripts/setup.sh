@@ -29,6 +29,19 @@ arduino-cli lib install "Espalexa"
 echo "==> instalando SinricPro (firmware da fase remota)"
 arduino-cli lib install "SinricPro"
 
+# A FastLED fica presa na 3.7.8, e a versão importa: a 3.10 pergunta por
+# SOC_RMT_SUPPORTED, que só existe do ESP-IDF 5 em diante. No core 2.0.17 essa
+# macro não existe, a FastLED conclui que a placa não tem RMT e cai num driver
+# que bate o pino na unha -- timing que o Wi-Fi atrapalha e a fita não entende,
+# sem erro em lugar nenhum. E o driver RMT4 da 3.10, que seria a saída, nem
+# compila. O cabeçalho do firmware/luz-rgb/luz-rgb.ino conta a história inteira.
+echo "==> instalando FastLED 3.7.8 (fita endereçável; a versão é proposital)"
+arduino-cli lib install "FastLED@3.7.8"
+
+# Usada pelos aparelhos novos em firmware/integracoes.
+echo "==> instalando PubSubClient e ArduinoJson"
+arduino-cli lib install "PubSubClient" "ArduinoJson"
+
 # Usado pelo scripts/boot.py, que reseta a placa e mostra o log desde o inicio.
 echo "==> instalando pyserial"
 python3 -m pip install --quiet pyserial || \

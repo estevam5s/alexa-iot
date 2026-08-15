@@ -387,6 +387,78 @@ certo, então o pull não repete o que já foi entregue.
 Comandos com mais de dez minutos são descartados: ninguém quer a luz acendendo
 sozinha porque um agendamento antigo ficou pendurado na fila.
 
+## Quando a fita não acende
+
+Duas causas já aconteceram neste projeto, e nenhuma das duas dá erro em lugar
+nenhum — é o que torna as duas difíceis.
+
+**A placa estava com o firmware do relé.** O `luz-completo` liga e desliga um
+GPIO; ele nunca emite dados de WS2811. Com ele gravado, nenhuma fiação faz a
+fita responder. O jeito de conferir é o banner no boot:
+
+```
+=== Fita de LED: Alexa + MQTT + Supabase ===   -> relé,  errado para a fita
+=== Fita endereçável: cor, brilho e efeitos ===  -> certo
+```
+
+```bash
+python3 scripts/boot.py     # reseta e mostra o banner
+./scripts/gravar.sh rgb     # grava o certo
+```
+
+**A FastLED estava no driver errado.** A versão está presa em 3.7.8 no
+`setup.sh`, e a versão importa. Da 3.9 em diante ela decide se pode usar a RMT
+do ESP32 assim:
+
+```c
+#define FASTLED_ESP32_HAS_RMT SOC_RMT_SUPPORTED
+```
+
+`SOC_RMT_SUPPORTED` nasceu no ESP-IDF 5. No core 2.0.17 o `soc_caps.h` tem
+`SOC_RMT_GROUPS`, `SOC_RMT_CHANNELS_PER_GROUP` e mais uma dúzia de irmãos, mas
+não esse. Num `#if`, macro que não existe vale zero: a FastLED conclui que a
+placa não tem RMT e cai num controlador que gera os pulsos batendo o pino na
+unha. WS2811 lê cada bit pelo tempo que a linha fica alta, em centenas de
+nanossegundos, e um laço em C interrompido pelo Wi-Fi não segura isso — a fita
+fica apagada e o firmware acha que escreveu. Escreveu mesmo; ninguém do outro
+lado entendeu.
+
+O aviso aparece no boot, e é só ele:
+
+```
+WARN: Using GENERIC fallback clockless controller - platform-specific driver not available!
+```
+
+Definir a macro na mão destrava a detecção, mas aí aparece o motivo real de ela
+estar quebrada: o driver RMT4 da 3.10 não compila — referencia
+`ChannelEngineRMT4::create()`, que não existe. Esse caminho apodreceu porque o
+IDF 4 saiu de suporte. Subir a FastLED só vale junto com o core 3.x, que usa
+RMT5.
+
+### Testar sem depender do painel
+
+```bash
+node scripts/testar-fita.mjs
+```
+
+Publica vermelho, verde, azul, arco-íris e branco pleno, três segundos cada. A
+ordem é proposital: as cores puras revelam ordem de cores trocada (se o painel
+manda vermelho e sai azul, é `ORDEM_CORES` no `luz-rgb.ino`), e o branco no fim
+é o teste de fonte, porque é o estado que mais puxa corrente.
+
+Se a sequência rodar até o fim e a fita continuar apagada, o que falta está no
+fio ou na fonte:
+
+| Sintoma | Onde olhar |
+|---|---|
+| nada acende | os 12V da fita, e o terra comum entre fonte e ESP32 |
+| acende na cor errada | `ORDEM_CORES` no `luz-rgb.ino`: BRG, RGB ou GRB |
+| só os primeiros LEDs | fonte fraca, ou `NUM_LEDS` menor que a fita |
+| pisca no branco | fonte no limite; baixe `LIMITE_MILIAMPERES` |
+
+O terra comum é o esquecimento mais comum: o dado do ESP32 só faz sentido para a
+fita se os dois compartilharem o GND. Só o fio de dados não basta.
+
 ## Quando o relé não aciona
 
 O módulo tem três pinos: **IN, GND e VCC**. Os três precisam estar ligados. LED

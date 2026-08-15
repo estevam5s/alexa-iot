@@ -19,6 +19,36 @@
 #include <ArduinoOTA.h>
 #include <Preferences.h>
 #include <PubSubClient.h>
+
+// A versão da FastLED aqui é fixa em 3.7.8, e isso é o que faz a fita acender.
+//
+// A 3.10 decide se pode usar a RMT do ESP32 assim:
+//
+//     #define FASTLED_ESP32_HAS_RMT SOC_RMT_SUPPORTED
+//
+// Só que SOC_RMT_SUPPORTED nasceu no ESP-IDF 5. No core 2.0.17, que é o que
+// este projeto usa, o soc_caps.h tem SOC_RMT_GROUPS, SOC_RMT_CHANNELS_PER_GROUP
+// e mais uma dúzia de irmãos, mas não esse. Num #if, macro que não existe vale
+// zero: a FastLED conclui que a placa não tem RMT e cai num controlador que
+// gera os pulsos batendo o pino na unha.
+//
+// O ESP32 tem RMT. O que não existia era o nome da macro.
+//
+// A consequência não é "fica mais lento": WS2811 e WS2812 leem cada bit pelo
+// tempo que a linha fica alta, em centenas de nanossegundos, e um laço em C
+// interrompido pelo Wi-Fi não segura isso. A fita fica apagada, sem erro em
+// lugar nenhum — o firmware acha que escreveu, e escreveu mesmo, só que
+// ninguém do outro lado entendeu.
+//
+// Definir a macro na mão destrava a detecção, mas aí aparece o motivo real de
+// ela estar quebrada: o driver RMT4 da 3.10 não compila. Ele referencia
+// ChannelEngineRMT4::create(), que não existe, e declara um método que não
+// casa com nenhuma declaração da classe base. Esse caminho apodreceu na
+// biblioteca porque o IDF 4 saiu de suporte e ninguém mais o exercita.
+//
+// A 3.7.8 é anterior a essa refatoração, detecta o ESP32 sozinha e usa a RMT.
+// Fica presa por scripts/setup.sh. Subir a FastLED só vale junto com o core
+// 3.x, que usa RMT5 — e o core 3.x é o que não coube no disco desta máquina.
 #include <FastLED.h>
 #include <SinricPro.h>
 #include <SinricProLight.h>
