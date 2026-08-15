@@ -4,6 +4,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { Cartao, TituloSecao, Vazio } from "@/components/ui";
 import CartaoDispositivo from "./cartao";
 import NovoDispositivo from "./novo";
+import ReconhecerPlaca from "@/components/reconhecer-placa";
 import type { Dispositivo } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Dispositivos" };
@@ -49,6 +50,11 @@ export default async function PaginaDispositivos() {
           </div>
         </section>
       )}
+
+      <section>
+        <TituloSecao>Reconhecer a placa</TituloSecao>
+        <ReconhecerPlaca />
+      </section>
 
       <NovoDispositivo />
 

@@ -471,6 +471,43 @@ diferente do resto: um comando perdido numa luz é irrelevante, numa porta não 
 mantenha a fechadura mecânica funcionando, porque falta de luz é o caso normal e
 não a exceção. O cabeçalho de cada sketch traz a lista completa.
 
+## Reconhecer a placa conectada
+
+Em **Dispositivos** existe um cartão que diz qual placa está espetada no
+computador. Nenhum ESP32 aparece como "ESP32": o que o sistema enxerga é o
+conversor USB-serial soldado nela, e são poucos modelos — CH340, CH9102, CP2102,
+FT232 ou o USB nativo da Espressif. Do par VID/PID sai o chip, o palpite de qual
+placa é, o driver que o sistema pode pedir e a porta a passar para o script.
+
+As três plataformas resolvem isso de forma diferente, e a diferença está dita na
+tela:
+
+- **Aplicativo de computador**: o lado Rust lista as portas e os nomes de rede
+  direto do sistema, sem pedir nada, e revarre a cada dois segundos. Espetar o
+  cabo faz a placa aparecer sozinha.
+- **Painel no navegador**: a Web Serial exige que você escolha a porta num
+  diálogo, uma vez. Isso não é limitação a contornar — sem esse passo, qualquer
+  página aberta saberia o que está espetado na sua USB. Funciona em Chrome, Edge
+  e Opera; Firefox e Safari não implementam.
+- **Celular**: não tem. No iOS não existe serial para aplicativo comum e no
+  Android o USB host não passa pelo Expo Go. O que a tela mostra é o que o
+  celular sabe de verdade e sabe bem: em que rede a placa entrou, com que IP e
+  com que sinal — que responde de qualquer lugar, e é a pergunta real na maioria
+  das vezes.
+
+### As redes salvas, e o que não é lido
+
+O aplicativo de computador lista os **nomes** das redes Wi-Fi que a máquina já
+conhece (`networksetup` no macOS, `netsh wlan` no Windows, `nmcli` no Linux), com
+a rede atual em primeiro. Clicar numa delas abre o cadastro com o SSID
+preenchido: errar o nome da rede é o motivo mais comum de a placa sumir depois
+de uma troca de configuração.
+
+**As senhas não são lidas.** Elas estão no chaveiro do sistema e existe comando
+para tirá-las de lá; nenhum é usado. Senha salva pertence a quem digitou, e um
+aplicativo que a lê sozinho é um aplicativo que a exfiltra sozinho. A senha
+continua indo pelas suas mãos, no campo logo abaixo.
+
 ## Configurar sem cabo
 
 Depois da primeira gravação, mudanças de rede, credenciais e broker chegam

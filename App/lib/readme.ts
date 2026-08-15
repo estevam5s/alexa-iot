@@ -2379,6 +2379,168 @@ export const README: SecaoReadme[] = [
     ]
   },
   {
+    "id": "reconhecer-a-placa-conectada",
+    "titulo": "Reconhecer a placa conectada",
+    "blocos": [
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Em "
+          },
+          {
+            "t": "forte",
+            "v": "Dispositivos"
+          },
+          {
+            "t": "texto",
+            "v": " existe um cartão que diz qual placa está espetada no computador. Nenhum ESP32 aparece como \"ESP32\": o que o sistema enxerga é o conversor USB-serial soldado nela, e são poucos modelos — CH340, CH9102, CP2102, FT232 ou o USB nativo da Espressif. Do par VID/PID sai o chip, o palpite de qual placa é, o driver que o sistema pode pedir e a porta a passar para o script."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "As três plataformas resolvem isso de forma diferente, e a diferença está dita na tela:"
+          }
+        ]
+      },
+      {
+        "tipo": "lista",
+        "itens": [
+          [
+            {
+              "t": "forte",
+              "v": "Aplicativo de computador"
+            },
+            {
+              "t": "texto",
+              "v": ": o lado Rust lista as portas e os nomes de rede"
+            }
+          ]
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "direto do sistema, sem pedir nada, e revarre a cada dois segundos. Espetar o   cabo faz a placa aparecer sozinha."
+          }
+        ]
+      },
+      {
+        "tipo": "lista",
+        "itens": [
+          [
+            {
+              "t": "forte",
+              "v": "Painel no navegador"
+            },
+            {
+              "t": "texto",
+              "v": ": a Web Serial exige que você escolha a porta num"
+            }
+          ]
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "diálogo, uma vez. Isso não é limitação a contornar — sem esse passo, qualquer   página aberta saberia o que está espetado na sua USB. Funciona em Chrome, Edge   e Opera; Firefox e Safari não implementam."
+          }
+        ]
+      },
+      {
+        "tipo": "lista",
+        "itens": [
+          [
+            {
+              "t": "forte",
+              "v": "Celular"
+            },
+            {
+              "t": "texto",
+              "v": ": não tem. No iOS não existe serial para aplicativo comum e no"
+            }
+          ]
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Android o USB host não passa pelo Expo Go. O que a tela mostra é o que o   celular sabe de verdade e sabe bem: em que rede a placa entrou, com que IP e   com que sinal — que responde de qualquer lugar, e é a pergunta real na maioria   das vezes."
+          }
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "As redes salvas, e o que não é lido"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "O aplicativo de computador lista os "
+          },
+          {
+            "t": "forte",
+            "v": "nomes"
+          },
+          {
+            "t": "texto",
+            "v": " das redes Wi-Fi que a máquina já conhece ("
+          },
+          {
+            "t": "codigo",
+            "v": "networksetup"
+          },
+          {
+            "t": "texto",
+            "v": " no macOS, "
+          },
+          {
+            "t": "codigo",
+            "v": "netsh wlan"
+          },
+          {
+            "t": "texto",
+            "v": " no Windows, "
+          },
+          {
+            "t": "codigo",
+            "v": "nmcli"
+          },
+          {
+            "t": "texto",
+            "v": " no Linux), com a rede atual em primeiro. Clicar numa delas abre o cadastro com o SSID preenchido: errar o nome da rede é o motivo mais comum de a placa sumir depois de uma troca de configuração."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "forte",
+            "v": "As senhas não são lidas."
+          },
+          {
+            "t": "texto",
+            "v": " Elas estão no chaveiro do sistema e existe comando para tirá-las de lá; nenhum é usado. Senha salva pertence a quem digitou, e um aplicativo que a lê sozinho é um aplicativo que a exfiltra sozinho. A senha continua indo pelas suas mãos, no campo logo abaixo."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "configurar-sem-cabo",
     "titulo": "Configurar sem cabo",
     "blocos": [

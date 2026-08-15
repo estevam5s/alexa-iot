@@ -23,9 +23,11 @@ import {
 import { Botao, Campo, Cartao, Selo, Vazio, cn } from "@/components/ui";
 import EstadoConfig from "@/components/estado-config";
 import AtualizarPlaca from "@/components/atualizar-placa";
+import ReconhecerPlaca from "@/components/reconhecer-placa";
 import type { Dispositivo } from "@/lib/tipos";
 import { supabase } from "../lib/supabase";
 import { useDados } from "../lib/dados";
+import { ponteNativa } from "../lib/maquina";
 import { Carregando, Topo, quando } from "../componentes/base";
 
 /**
@@ -41,6 +43,10 @@ import { Carregando, Topo, quando } from "../componentes/base";
 export default function Dispositivos() {
   const { dispositivos, carregando, recarregar } = useDados();
   const [criando, setCriando] = useState(false);
+  // Clicar numa rede reconhecida abre o formulário já com o SSID digitado. É o
+  // único uso da lista: errar o nome da rede é o motivo mais comum de a placa
+  // sumir depois de uma troca de configuração.
+  const [ssidSugerido, setSsidSugerido] = useState<string | undefined>(undefined);
 
   if (carregando) return <Carregando />;
 
@@ -60,6 +66,14 @@ export default function Dispositivos() {
         }
       />
 
+      <ReconhecerPlaca
+        ponte={ponteNativa}
+        aoEscolherRede={(ssid) => {
+          setSsidSugerido(ssid);
+          setCriando(true);
+        }}
+      />
+
       {criando && (
         <Cartao>
           <div className="mb-4 flex items-center justify-between">
@@ -74,11 +88,16 @@ export default function Dispositivos() {
             </button>
           </div>
           <Formulario
+            ssidInicial={ssidSugerido}
             aoConcluir={async () => {
               setCriando(false);
+              setSsidSugerido(undefined);
               await recarregar();
             }}
-            aoFechar={() => setCriando(false)}
+            aoFechar={() => {
+              setCriando(false);
+              setSsidSugerido(undefined);
+            }}
           />
         </Cartao>
       )}
@@ -371,10 +390,13 @@ function gerarSlug(nome: string) {
 
 function Formulario({
   dispositivo,
+  ssidInicial,
   aoConcluir,
   aoFechar,
 }: {
   dispositivo?: Dispositivo;
+  /** Rede escolhida no reconhecimento, para não digitar o nome à mão. */
+  ssidInicial?: string;
   aoConcluir: () => Promise<void>;
   aoFechar?: () => void;
 }) {
@@ -624,7 +646,10 @@ function Formulario({
           <Campo
             rotulo="Nome da rede"
             name="wifi_ssid"
-            defaultValue={dispositivo?.wifi_ssid ?? ""}
+            // A chave força o campo a renascer quando a rede muda: sem ela o
+            // React mantém o valor não controlado que já estava lá.
+            key={ssidInicial ?? "sem-sugestao"}
+            defaultValue={dispositivo?.wifi_ssid ?? ssidInicial ?? ""}
             placeholder="MinhaRede"
             autoComplete="off"
           />

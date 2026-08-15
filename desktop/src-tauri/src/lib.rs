@@ -5,6 +5,8 @@
 //! não consegue fazer: viver na bandeja do sistema, avisar quando uma placa
 //! cai, abrir junto com o sistema e lembrar onde a janela estava.
 
+mod maquina;
+
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -113,6 +115,11 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_process::init())
+        .invoke_handler(tauri::generate_handler![
+            maquina::listar_portas,
+            maquina::listar_redes_conhecidas,
+            maquina::rede_atual,
+        ])
         .setup(|app| {
             montar_bandeja(app.handle())?;
 

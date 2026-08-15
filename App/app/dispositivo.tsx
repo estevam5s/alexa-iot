@@ -19,6 +19,7 @@ import { espaco, raio, useTema } from "../lib/tema";
 import { Botao, Cartao, Campo, Carregando, Linha, Selo, Texto, Titulo, Vazio } from "../components/ui";
 import EstadoConfig from "../components/estado-config";
 import AtualizarPlaca from "../components/atualizar-placa";
+import ReconhecerPlaca from "../components/reconhecer-placa";
 import SeletorDeDispositivo from "../components/seletor-dispositivo";
 import type { Dispositivo } from "../lib/tipos";
 
@@ -227,6 +228,8 @@ export default function Dispositivos() {
               icone={<Mic size={14} color={cores.textoFraco} />}
             />
           </Cartao>
+
+          <ReconhecerPlaca dispositivo={dispositivo} />
 
           <EstadoConfig dispositivo={dispositivo} />
 
