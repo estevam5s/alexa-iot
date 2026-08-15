@@ -104,11 +104,26 @@ export const HISTORICO: Mudanca[] = [
 
 export type Integracao = {
   nome: string;
-  estado: "pronta" | "possivel" | "estudo";
+  /**
+   * `pronta` é o que está montado e ligado agora. `codigo-pronto` é o que tem
+   * firmware escrito e compilando, esperando a placa chegar — a distinção
+   * importa: código que compila não é código testado no fio.
+   */
+  estado: "pronta" | "codigo-pronto" | "estudo";
   resumo: string;
   comoFunciona: string;
   precisa: string[];
   icone: string;
+  /** Pasta do firmware no repositório, quando existe. */
+  pasta?: string;
+  /** Comando que grava esse firmware. */
+  gravar?: string;
+  /** Placas em que o sketch compila. */
+  placas?: string[];
+  /** Tipo de aparelho a criar no Sinric Pro para a voz funcionar. */
+  alexa?: string;
+  /** Aviso que precede o primeiro fio. Aparece em destaque no painel. */
+  cuidado?: string;
 };
 
 export const INTEGRACOES: Integracao[] = [
@@ -120,15 +135,23 @@ export const INTEGRACOES: Integracao[] = [
       "O ESP32 aciona um módulo relé, que fecha o positivo da fonte. Simples e à prova de falha: sem energia na placa, a fita fica apagada.",
     precisa: ["ESP32", "módulo relé 5V", "fonte 12V dimensionada"],
     icone: "lightbulb",
+    pasta: "firmware/luz-completo",
+    gravar: "./scripts/gravar.sh completo",
+    placas: ["ESP32"],
+    alexa: "Switch",
   },
   {
-    nome: "Fita WS2812B endereçável",
+    nome: "Fita endereçável",
     estado: "pronta",
     resumo: "Cor, brilho e seis efeitos, por LED.",
     comoFunciona:
-      "Cada LED tem controlador próprio e recebe cor por uma linha de dados. O relé sai do circuito. A Alexa aceita cor e temperatura por voz.",
-    precisa: ["ESP32", "fita WS2812B 5V", "fonte 5V 3A", "resistor 330 ohm"],
+      "Cada LED tem controlador próprio e recebe cor por uma linha de dados. O relé sai do circuito. O firmware aceita WS2812B, WS2811, SK6812, APA102 e mais — o catálogo de fitas fica em Dispositivos.",
+    precisa: ["ESP32", "fita endereçável", "fonte dimensionada", "resistor 330 ohm"],
     icone: "palette",
+    pasta: "firmware/luz-rgb",
+    gravar: "./scripts/gravar.sh rgb",
+    placas: ["ESP32"],
+    alexa: "Light",
   },
   {
     nome: "Cafeteira",
@@ -138,55 +161,104 @@ export const INTEGRACOES: Integracao[] = [
       "Mesmo desenho da fita com relé, em outra placa. Aparece como aparelho separado na Alexa e no painel, com agenda própria.",
     precisa: ["segundo ESP32", "módulo relé", "tomada com o aparelho"],
     icone: "coffee",
+    pasta: "firmware/cafeteira",
+    gravar: "./scripts/gravar.sh cafeteira",
+    placas: ["ESP32"],
+    alexa: "Switch",
   },
-  {
-    nome: "Ar-condicionado por infravermelho",
-    estado: "possivel",
-    resumo: "Temperatura, modo e velocidade, sem perder o controle original.",
-    comoFunciona:
-      "Um LED infravermelho no ESP32 imita o controle remoto. É melhor que relé aqui: relé no cabo de força só liga e desliga, e ainda faz o aparelho perder a configuração. Com IR você mantém o controle físico funcionando e alcança temperatura e modo.",
-    precisa: [
-      "ESP32",
-      "LED infravermelho e transistor",
-      "biblioteca IRremoteESP8266",
-      "device do tipo Window AC no Sinric",
-    ],
-    icone: "wind",
-  },
+
   {
     nome: "Sensor de temperatura e umidade",
-    estado: "possivel",
+    estado: "codigo-pronto",
     resumo: "Leitura ambiente no painel, com histórico.",
     comoFunciona:
-      "Um DHT22 ou BME280 no mesmo ESP32 que já existe. A telemetria já tem caminho pronto até o banco: bastaria acrescentar as colunas e o gráfico.",
-    precisa: ["sensor DHT22 ou BME280", "resistor de pull-up"],
+      "Um DHT22 no GPIO 4 com resistor de 10k para o 3V3. O firmware só avisa quando a leitura muda mais de 0,3 grau: sem essa margem, o ruído de 0,1 geraria um evento por leitura e a conta do Sinric bateria no limite antes do fim do dia.",
+    precisa: ["DHT22 (ou DHT11)", "resistor de 10k", "ESP32 ou ESP8266"],
     icone: "thermometer",
-  },
-  {
-    nome: "Tomada inteligente medindo consumo",
-    estado: "possivel",
-    resumo: "Quanto cada aparelho gasta, em tempo real.",
-    comoFunciona:
-      "Um PZEM-004T mede corrente e tensão e fala com o ESP32 por serial. O Sinric tem tipo próprio para sensor de energia.",
-    precisa: ["PZEM-004T", "ESP32", "cuidado redobrado: mexe com a rede elétrica"],
-    icone: "plug",
-  },
-  {
-    nome: "Fechadura ou portão",
-    estado: "estudo",
-    resumo: "Abrir e fechar por voz.",
-    comoFunciona:
-      "Tecnicamente é o mesmo relé. O que muda é a consequência de uma falha: um comando perdido numa luz é irrelevante, numa fechadura não. Pediria confirmação por voz, registro de quem abriu e um caminho que não dependa de nuvem.",
-    precisa: ["análise de segurança antes de qualquer fio", "trava elétrica", "fonte dedicada"],
-    icone: "lock",
+    pasta: "firmware/integracoes/sensor-temperatura",
+    gravar: "./scripts/gravar.sh temperatura",
+    placas: ["ESP32", "ESP8266"],
+    alexa: "Temperature Sensor",
   },
   {
     nome: "Sensor de presença",
-    estado: "estudo",
+    estado: "codigo-pronto",
     resumo: "Acender ao entrar no cômodo.",
     comoFunciona:
-      "Um PIR ou mmWave dispara a automação. O trabalho não é ler o sensor, é decidir a regra: quanto tempo esperar para apagar, o que fazer se houver gente parada, como não brigar com o comando manual.",
-    precisa: ["sensor PIR ou LD2410", "regras de automação no banco"],
+      "PIR no GPIO 27. O trabalho não é ler o sensor, é a regra: o firmware espera 90 segundos sem movimento antes de declarar a sala vazia, e ignora troca de estado mais rápida que 1,5 segundo. Deixe o tempo do potenciômetro no mínimo — quem decide a espera é o código, não o parafuso.",
+    precisa: ["HC-SR501 ou RCWL-0516", "ESP32 ou ESP8266"],
     icone: "radar",
+    pasta: "firmware/integracoes/sensor-presenca",
+    gravar: "./scripts/gravar.sh presenca",
+    placas: ["ESP32", "ESP8266"],
+    alexa: "Motion Sensor",
+  },
+  {
+    nome: "Ar-condicionado por infravermelho",
+    estado: "codigo-pronto",
+    resumo: "Temperatura, modo e velocidade, sem perder o controle original.",
+    comoFunciona:
+      "Um LED infravermelho imita o controle remoto. É melhor que relé aqui: relé no cabo de força só liga e desliga, e ainda faz o aparelho perder a configuração. O preço é que IR é mão única — se alguém usar o controle físico, painel e aparelho ficam fora de sincronia até o próximo comando.",
+    precisa: [
+      "LED infravermelho, transistor 2N2222 e resistores",
+      "receptor TSOP4838 para descobrir o protocolo",
+      "ESP32 ou ESP8266",
+    ],
+    icone: "wind",
+    pasta: "firmware/integracoes/ar-condicionado",
+    gravar: "./scripts/gravar.sh ar",
+    placas: ["ESP32", "ESP8266"],
+    alexa: "Window AC Unit",
+    cuidado:
+      "Cada marca fala um protocolo. Grave antes o sketch ar-descobrir, aperte um botão do controle original e leia o nome que aparece no monitor serial.",
+  },
+  {
+    nome: "Tomada inteligente medindo consumo",
+    estado: "codigo-pronto",
+    resumo: "Quanto cada aparelho gasta, em tempo real.",
+    comoFunciona:
+      "Um PZEM-004T mede tensão, corrente, potência e kWh acumulado e fala com o ESP32 por serial. O relé liga e desliga a carga. São dois aparelhos no Sinric: um Switch e um Power Sensor.",
+    precisa: ["PZEM-004T v3", "módulo relé 10A", "ESP32 (ou ESP8266)", "caixa fechada"],
+    icone: "plug",
+    pasta: "firmware/integracoes/tomada-medida",
+    gravar: "./scripts/gravar.sh tomada",
+    placas: ["ESP32", "ESP8266"],
+    alexa: "Switch + Power Sensor",
+    cuidado:
+      "Aqui passa 127 ou 220 V. Desligue o disjuntor antes de encostar em qualquer fio, e o transformador de corrente do PZEM abraça o fio de fase, não corta. Relé de 10A serve até uns 1000 W: chuveiro e forno pedem contator.",
+  },
+  {
+    nome: "Fechadura elétrica",
+    estado: "codigo-pronto",
+    resumo: "Abrir por voz, com registro de quem abriu.",
+    comoFunciona:
+      "Solenoide 12V por relé, com fonte separada da fonte do ESP e diodo de roda livre na bobina. O firmware tranca sozinho depois de cinco segundos — solenoide energizado por muito tempo queima. Toda abertura vira registro no histórico, com a origem.",
+    precisa: [
+      "trava elétrica (confira se é fail-safe ou fail-secure)",
+      "fonte 12V dedicada e diodo 1N4007",
+      "reed switch para saber se a porta fechou",
+    ],
+    icone: "lock",
+    pasta: "firmware/integracoes/fechadura",
+    gravar: "./scripts/gravar.sh fechadura",
+    placas: ["ESP32", "ESP8266"],
+    alexa: "Lock",
+    cuidado:
+      "Um comando perdido numa luz é irrelevante, numa porta não. Mantenha a fechadura mecânica funcionando: esta placa é uma segunda forma de abrir, nunca a única. Falta de luz é o caso normal, não a exceção.",
+  },
+  {
+    nome: "Câmera de segurança",
+    estado: "codigo-pronto",
+    resumo: "Vídeo ao vivo, na rede local.",
+    comoFunciona:
+      "ESP32-CAM servindo MJPEG em /stream e uma foto em /foto. O vídeo não sai da rede local, e isso é decisão: o resto do projeto sobe temperatura e estado de relé, que não valem nada se vazarem — imagem de dentro de casa vale. De fora, o caminho é VPN, não abrir porta no roteador.",
+    precisa: ["ESP32-CAM AI Thinker", "adaptador FTDI em 5V para gravar", "fonte 5V 2A"],
+    icone: "camera",
+    pasta: "firmware/integracoes/camera",
+    gravar: "./scripts/gravar.sh camera",
+    placas: ["ESP32-CAM"],
+    alexa: "Camera",
+    cuidado:
+      "A ESP32-CAM não tem USB. Para gravar, ligue IO0 no GND, aperte reset, grave, tire o fio e aperte reset de novo. O FTDI precisa estar em 5V: em 3,3V a placa reinicia na hora de capturar.",
   },
 ];

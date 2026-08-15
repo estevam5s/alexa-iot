@@ -370,7 +370,7 @@ export const README: SecaoReadme[] = [
       {
         "tipo": "codigo",
         "lingua": "",
-        "texto": "logo.png                arte original da marca, fora do versionamento\nweb/                    painel Next.js 16 (App Router, Tailwind 4, Supabase, MQTT)\nApp/                    app móvel React Native com Expo SDK 54\ndesktop/                app de computador em Tauri 2, reusando os componentes do painel\nsupabase/*.sql          schema, RLS, seed e realtime, aplicados por script\nfirmware/luz-rgb/       fita WS2812B: cor, brilho e efeitos, com Alexa e MQTT\nfirmware/cafeteira/     cafeteira no segundo ESP32, mesmo desenho do relé\nfirmware/diagnostico-rele/  varre os GPIOs para achar o pino do relé\nfirmware/luz-completo/  relé com Alexa + MQTT + telemetria\nfirmware/luz-sinric/    relé só com Alexa, sem painel\nfirmware/luz-alexa/     relé só na rede local, emula Philips Hue, sem nuvem\nscripts/                setup, wifi, compilar, gravar, monitor, boot, sinric, supabase\ndocs/hardware.md        fiação, dimensionamento da fonte e cuidados\ndocs/alexa.md           os três caminhos para ligar a Alexa, com prós e contras\ndocs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás\ndocs/trocar-conta-sinric.md  roteiro para migrar de conta do Sinric Pro e da Amazon\nhardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador que confere a malha"
+        "texto": "logo.png                arte original da marca, fora do versionamento\nweb/                    painel Next.js 16 (App Router, Tailwind 4, Supabase, MQTT)\nApp/                    app móvel React Native com Expo SDK 54\ndesktop/                app de computador em Tauri 2, reusando os componentes do painel\nsupabase/*.sql          schema, RLS, seed e realtime, aplicados por script\nfirmware/luz-rgb/       fita WS2812B: cor, brilho e efeitos, com Alexa e MQTT\nfirmware/cafeteira/     cafeteira no segundo ESP32, mesmo desenho do relé\nfirmware/diagnostico-rele/  varre os GPIOs para achar o pino do relé\nfirmware/luz-completo/  relé com Alexa + MQTT + telemetria\nfirmware/luz-sinric/    relé só com Alexa, sem painel\nfirmware/luz-alexa/     relé só na rede local, emula Philips Hue, sem nuvem\nscripts/                setup, wifi, compilar, gravar, monitor, boot, sinric, supabase\ndocs/hardware.md        fiação, dimensionamento da fonte e cuidados\ndocs/alexa.md           os três caminhos para ligar a Alexa, com prós e contras\ndocs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás\ndocs/trocar-conta-sinric.md  roteiro para migrar de conta do Sinric Pro e da Amazon\nhardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador que confere a malha\nfirmware/integracoes/   aparelhos para as placas que ainda vão chegar, com a base compartilhada"
       }
     ]
   },
@@ -386,6 +386,20 @@ export const README: SecaoReadme[] = [
         "tipo": "codigo",
         "lingua": "bash",
         "texto": "./scripts/setup.sh                 # arduino-cli, core esp32, bibliotecas, pyserial\n./scripts/wifi.sh                  # grava SSID e senha nos arquivos de secrets\n./scripts/gravar.sh completo       # relé\n./scripts/gravar.sh rgb            # fita WS2812B endereçável\n./scripts/gravar.sh cafeteira      # a segunda placa\n./scripts/gravar.sh completo ota 192.168.0.50   # pela rede, sem cabo\npython3 scripts/boot.py            # reseta a placa e mostra o boot com tempos\nnode scripts/testar-rele.mjs       # alterna o relé para você ouvir o clique"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "As integrações que ainda esperam a placa usam o mesmo script:"
+          }
+        ]
+      },
+      {
+        "tipo": "codigo",
+        "lingua": "bash",
+        "texto": "./scripts/gravar.sh temperatura    # DHT22\n./scripts/gravar.sh presenca       # PIR\n./scripts/gravar.sh fechadura      # trava elétrica\n./scripts/gravar.sh tomada         # relé + PZEM-004T\n./scripts/gravar.sh ar             # ar-condicionado por infravermelho\n./scripts/gravar.sh ar-descobrir   # bancada: descobre o protocolo do controle\n./scripts/gravar.sh camera         # ESP32-CAM, outro perfil de placa"
       },
       {
         "tipo": "paragrafo",
@@ -1911,6 +1925,454 @@ export const README: SecaoReadme[] = [
           {
             "t": "texto",
             "v": ". A conta gratuita do Sinric Pro permite três aparelhos com voz."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aparelhos-com-firmware-pronto",
+    "titulo": "Aparelhos com firmware pronto",
+    "blocos": [
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Seis integrações já têm código escrito, compilando e gravável por um comando — só falta comprar a placa. Elas vivem em "
+          },
+          {
+            "t": "codigo",
+            "v": "firmware/integracoes/"
+          },
+          {
+            "t": "texto",
+            "v": ", cada uma na própria pasta, e "
+          },
+          {
+            "t": "forte",
+            "v": "nenhuma altera o firmware que já está gravado"
+          },
+          {
+            "t": "texto",
+            "v": " na fita e na cafeteira."
+          }
+        ]
+      },
+      {
+        "tipo": "tabela",
+        "cabecalho": [
+          [
+            {
+              "t": "texto",
+              "v": "Pasta"
+            }
+          ],
+          [
+            {
+              "t": "texto",
+              "v": "Aparelho"
+            }
+          ],
+          [
+            {
+              "t": "texto",
+              "v": "Placa"
+            }
+          ],
+          [
+            {
+              "t": "texto",
+              "v": "Componente"
+            }
+          ],
+          [
+            {
+              "t": "texto",
+              "v": "Alexa"
+            }
+          ]
+        ],
+        "linhas": [
+          [
+            [
+              {
+                "t": "codigo",
+                "v": "sensor-temperatura"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "temperatura e umidade"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "ESP32 ou ESP8266"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "DHT22"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "Temperature Sensor"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "codigo",
+                "v": "sensor-presenca"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "presença"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "ESP32 ou ESP8266"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "HC-SR501 ou RCWL-0516"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "Motion Sensor"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "codigo",
+                "v": "fechadura"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "fechadura elétrica"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "ESP32 ou ESP8266"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "solenoide 12V por relé"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "Lock"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "codigo",
+                "v": "tomada-medida"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "tomada medindo consumo"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "ESP32"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "relé + PZEM-004T v3"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "Switch + Power Sensor"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "codigo",
+                "v": "ar-condicionado"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "ar-condicionado"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "ESP32 ou ESP8266"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "LED infravermelho"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "Window AC Unit"
+              }
+            ]
+          ],
+          [
+            [
+              {
+                "t": "codigo",
+                "v": "camera"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "câmera"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "ESP32-CAM"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "OV2640 embutido"
+              }
+            ],
+            [
+              {
+                "t": "texto",
+                "v": "Camera"
+              }
+            ]
+          ]
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Existe ainda "
+          },
+          {
+            "t": "codigo",
+            "v": "ar-descobrir"
+          },
+          {
+            "t": "texto",
+            "v": ", que não controla nada: é um sketch de bancada que lê o controle remoto original e imprime o nome do protocolo do seu aparelho, para colocar no sketch do ar-condicionado."
+          }
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "A parte que não se repete"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Wi-Fi com reconexão, MQTT com *last will*, telemetria no Supabase e gravação pela rede são iguais em todo aparelho do projeto. Isso virou a biblioteca "
+          },
+          {
+            "t": "codigo",
+            "v": "firmware/integracoes/biblioteca/AlexaIotBase"
+          },
+          {
+            "t": "texto",
+            "v": ", e cada sketch implementa só duas funções — o que fazer com um comando que chegou e o que acrescentar à telemetria — ficando com umas quarenta linhas próprias."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Ela é header-only de propósito: assim enxerga o "
+          },
+          {
+            "t": "codigo",
+            "v": "secrets.h"
+          },
+          {
+            "t": "texto",
+            "v": " do sketch, que é justamente o arquivo que não vai para o repositório."
+          }
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "O que foi verificado e o que não foi"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Os sete sketches compilam sem aviso para "
+          },
+          {
+            "t": "codigo",
+            "v": "esp32:esp32:esp32"
+          },
+          {
+            "t": "texto",
+            "v": " com o core 2.0.17, C++17 e "
+          },
+          {
+            "t": "codigo",
+            "v": "min_spiffs"
+          },
+          {
+            "t": "texto",
+            "v": " (a câmera usa o perfil "
+          },
+          {
+            "t": "codigo",
+            "v": "esp32cam"
+          },
+          {
+            "t": "texto",
+            "v": "). O maior é o ar-condicionado, com 1,09 MB — 55% da partição."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "forte",
+            "v": "Nada foi testado em hardware"
+          },
+          {
+            "t": "texto",
+            "v": ", porque as placas ainda não foram compradas. Compilar prova que o código está correto para o compilador, não que o fio está no pino certo."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "forte",
+            "v": "Nada foi compilado para ESP8266"
+          },
+          {
+            "t": "texto",
+            "v": ": o core não está instalado nesta máquina. A base trata as diferenças ("
+          },
+          {
+            "t": "codigo",
+            "v": "ESP8266WiFi.h"
+          },
+          {
+            "t": "texto",
+            "v": ", "
+          },
+          {
+            "t": "codigo",
+            "v": "WiFi.hostname"
+          },
+          {
+            "t": "texto",
+            "v": ", "
+          },
+          {
+            "t": "codigo",
+            "v": "SoftwareSerial"
+          },
+          {
+            "t": "texto",
+            "v": " no PZEM), mas isso é cuidado de escrita, não verificação."
+          }
+        ]
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Arduino Uno, Nano e Mega não servem: não têm rede, e a base inteira depende disso. O "
+          },
+          {
+            "t": "codigo",
+            "v": "#error"
+          },
+          {
+            "t": "texto",
+            "v": " no topo da biblioteca avisa em vez de deixar o erro aparecer mais tarde e confuso."
+          }
+        ]
+      },
+      {
+        "tipo": "subtitulo",
+        "texto": "Antes do primeiro fio"
+      },
+      {
+        "tipo": "paragrafo",
+        "texto": [
+          {
+            "t": "texto",
+            "v": "Duas dessas integrações merecem leitura antes da chave de fenda. A "
+          },
+          {
+            "t": "forte",
+            "v": "tomada com medição"
+          },
+          {
+            "t": "texto",
+            "v": " mexe com 127 ou 220 V, e o transformador de corrente do PZEM abraça o fio de fase em vez de cortá-lo. A "
+          },
+          {
+            "t": "forte",
+            "v": "fechadura"
+          },
+          {
+            "t": "texto",
+            "v": " tem consequência de falha diferente do resto: um comando perdido numa luz é irrelevante, numa porta não — mantenha a fechadura mecânica funcionando, porque falta de luz é o caso normal e não a exceção. O cabeçalho de cada sketch traz a lista completa."
           }
         ]
       }

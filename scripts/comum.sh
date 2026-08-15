@@ -16,12 +16,29 @@ VERSAO_CORE="2.0.17"
 VELOCIDADE_UPLOAD="${VELOCIDADE_UPLOAD:-460800}"
 VELOCIDADE_MONITOR="115200"
 
+# Pasta com a AlexaIotBase, a biblioteca que os sketches de integração usam.
+BIBLIOTECAS_LOCAIS="$RAIZ/firmware/integracoes/biblioteca"
+
+# As integrações compartilham exatamente a mesma receita: C++17 por causa da
+# SinricPro, min_spiffs porque TLS mais WebSocket não cabem na partição padrão,
+# e a biblioteca local no caminho de busca.
+flags_de_integracao() {
+  EXTRA_FLAGS=(
+    --build-property "compiler.cpp.extra_flags=-std=gnu++17"
+    --board-options "PartitionScheme=min_spiffs"
+    --libraries "$BIBLIOTECAS_LOCAIS"
+  )
+}
+
 # Escolhe qual firmware montar. Sem argumento, usa o local (Espalexa).
 #   ./scripts/gravar.sh           -> luz-alexa
 #   ./scripts/gravar.sh sinric    -> luz-sinric
+#   ./scripts/gravar.sh temperatura -> firmware/integracoes/sensor-temperatura
 escolher_sketch() {
   local alvo="${1:-alexa}"
   EXTRA_FLAGS=()
+  # As placas atuais são todas ESP32 Dev Module; só a ESP32-CAM foge disso.
+  FQBN="esp32:esp32:esp32"
 
   case "$alvo" in
     alexa|luz-alexa|local)
@@ -67,8 +84,63 @@ escolher_sketch() {
       ARQ_SECRETS="$SKETCH/secrets-cafeteira.h"
       EXTRA_FLAGS=(--build-property "compiler.cpp.extra_flags=-std=gnu++17")
       ;;
+    # --------------------------------------------------------- integrações
+    # Aparelhos para as placas que ainda vão chegar. Cada um é uma pasta em
+    # firmware/integracoes com o secrets.h próprio; nada aqui toca nos
+    # firmwares que já estão gravados.
+    temperatura|dht|sensor-temperatura)
+      SKETCH="$RAIZ/firmware/integracoes/sensor-temperatura"
+      BUILD="$RAIZ/.build-temperatura"
+      ARQ_SECRETS="$SKETCH/secrets.h"
+      flags_de_integracao
+      ;;
+    presenca|pir|sensor-presenca)
+      SKETCH="$RAIZ/firmware/integracoes/sensor-presenca"
+      BUILD="$RAIZ/.build-presenca"
+      ARQ_SECRETS="$SKETCH/secrets.h"
+      flags_de_integracao
+      ;;
+    fechadura|trava)
+      SKETCH="$RAIZ/firmware/integracoes/fechadura"
+      BUILD="$RAIZ/.build-fechadura"
+      ARQ_SECRETS="$SKETCH/secrets.h"
+      flags_de_integracao
+      ;;
+    tomada|consumo|tomada-medida)
+      SKETCH="$RAIZ/firmware/integracoes/tomada-medida"
+      BUILD="$RAIZ/.build-tomada"
+      ARQ_SECRETS="$SKETCH/secrets.h"
+      flags_de_integracao
+      ;;
+    ar|ar-condicionado)
+      SKETCH="$RAIZ/firmware/integracoes/ar-condicionado"
+      BUILD="$RAIZ/.build-ar"
+      ARQ_SECRETS="$SKETCH/secrets.h"
+      flags_de_integracao
+      ;;
+    ar-descobrir|descobrir-ir)
+      SKETCH="$RAIZ/firmware/integracoes/ar-descobrir"
+      BUILD="$RAIZ/.build-ar-descobrir"
+      # Sketch de bancada: lê o controle remoto e imprime. Não usa rede.
+      ARQ_SECRETS=""
+      EXTRA_FLAGS=()
+      ;;
+    camera|cam)
+      SKETCH="$RAIZ/firmware/integracoes/camera"
+      BUILD="$RAIZ/.build-camera"
+      ARQ_SECRETS="$SKETCH/secrets.h"
+      # A ESP32-CAM é outra placa: 4 MB de flash com PSRAM, e o perfil padrão
+      # dela já deixa 3 MB para a aplicação — min_spiffs aqui só atrapalharia.
+      FQBN="esp32:esp32:esp32cam"
+      EXTRA_FLAGS=(
+        --build-property "compiler.cpp.extra_flags=-std=gnu++17"
+        --libraries "$BIBLIOTECAS_LOCAIS"
+      )
+      ;;
     *)
-      echo "Firmware desconhecido: $alvo (alexa, sinric, completo, rgb, cafeteira, diagnostico)" >&2
+      echo "Firmware desconhecido: $alvo" >&2
+      echo "Placas em uso: alexa, sinric, completo, rgb, cafeteira, diagnostico" >&2
+      echo "Integrações:   temperatura, presenca, fechadura, tomada, ar, ar-descobrir, camera" >&2
       exit 1
       ;;
   esac
@@ -139,7 +211,11 @@ conferir_secrets() {
 
   if grep -q "NOME_DA_SUA_REDE" "$ARQ_SECRETS"; then
     echo "O Wi-Fi ainda nao foi configurado em $ARQ_SECRETS" >&2
-    echo "Rode:  ./scripts/wifi.sh" >&2
+    if [[ "$SKETCH" == *"/integracoes/"* ]]; then
+      echo "Preencha WIFI_SSID e WIFI_PASS nesse arquivo." >&2
+    else
+      echo "Rode:  ./scripts/wifi.sh" >&2
+    fi
     exit 1
   fi
 }

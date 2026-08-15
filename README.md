@@ -111,6 +111,7 @@ docs/alexa.md           os três caminhos para ligar a Alexa, com prós e contra
 docs/mqtt.md            o broker na VPS: usuários, ACL, TLS e como voltar atrás
 docs/trocar-conta-sinric.md  roteiro para migrar de conta do Sinric Pro e da Amazon
 hardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador que confere a malha
+firmware/integracoes/   aparelhos para as placas que ainda vão chegar, com a base compartilhada
 ```
 
 ## Como rodar
@@ -126,6 +127,18 @@ hardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador
 ./scripts/gravar.sh completo ota 192.168.0.50   # pela rede, sem cabo
 python3 scripts/boot.py            # reseta a placa e mostra o boot com tempos
 node scripts/testar-rele.mjs       # alterna o relé para você ouvir o clique
+```
+
+As integrações que ainda esperam a placa usam o mesmo script:
+
+```bash
+./scripts/gravar.sh temperatura    # DHT22
+./scripts/gravar.sh presenca       # PIR
+./scripts/gravar.sh fechadura      # trava elétrica
+./scripts/gravar.sh tomada         # relé + PZEM-004T
+./scripts/gravar.sh ar             # ar-condicionado por infravermelho
+./scripts/gravar.sh ar-descobrir   # bancada: descobre o protocolo do controle
+./scripts/gravar.sh camera         # ESP32-CAM, outro perfil de placa
 ```
 
 Com duas placas ligadas ao mesmo computador, o script se recusa a adivinhar qual
@@ -399,6 +412,64 @@ por um seletor, e a agenda, o histórico e a telemetria são separados.
 
 Hoje estão cadastrados a **Fita de LED** e a **Cafeteira**. A conta gratuita do
 Sinric Pro permite três aparelhos com voz.
+
+## Aparelhos com firmware pronto
+
+Seis integrações já têm código escrito, compilando e gravável por um comando —
+só falta comprar a placa. Elas vivem em `firmware/integracoes/`, cada uma na
+própria pasta, e **nenhuma altera o firmware que já está gravado** na fita e na
+cafeteira.
+
+| Pasta | Aparelho | Placa | Componente | Alexa |
+|---|---|---|---|---|
+| `sensor-temperatura` | temperatura e umidade | ESP32 ou ESP8266 | DHT22 | Temperature Sensor |
+| `sensor-presenca` | presença | ESP32 ou ESP8266 | HC-SR501 ou RCWL-0516 | Motion Sensor |
+| `fechadura` | fechadura elétrica | ESP32 ou ESP8266 | solenoide 12V por relé | Lock |
+| `tomada-medida` | tomada medindo consumo | ESP32 | relé + PZEM-004T v3 | Switch + Power Sensor |
+| `ar-condicionado` | ar-condicionado | ESP32 ou ESP8266 | LED infravermelho | Window AC Unit |
+| `camera` | câmera | ESP32-CAM | OV2640 embutido | Camera |
+
+Existe ainda `ar-descobrir`, que não controla nada: é um sketch de bancada que
+lê o controle remoto original e imprime o nome do protocolo do seu aparelho,
+para colocar no sketch do ar-condicionado.
+
+### A parte que não se repete
+
+Wi-Fi com reconexão, MQTT com *last will*, telemetria no Supabase e gravação
+pela rede são iguais em todo aparelho do projeto. Isso virou a biblioteca
+`firmware/integracoes/biblioteca/AlexaIotBase`, e cada sketch implementa só duas
+funções — o que fazer com um comando que chegou e o que acrescentar à telemetria
+— ficando com umas quarenta linhas próprias.
+
+Ela é header-only de propósito: assim enxerga o `secrets.h` do sketch, que é
+justamente o arquivo que não vai para o repositório.
+
+### O que foi verificado e o que não foi
+
+Os sete sketches compilam sem aviso para `esp32:esp32:esp32` com o core 2.0.17,
+C++17 e `min_spiffs` (a câmera usa o perfil `esp32cam`). O maior é o
+ar-condicionado, com 1,09 MB — 55% da partição.
+
+**Nada foi testado em hardware**, porque as placas ainda não foram compradas.
+Compilar prova que o código está correto para o compilador, não que o fio está
+no pino certo.
+
+**Nada foi compilado para ESP8266**: o core não está instalado nesta máquina. A
+base trata as diferenças (`ESP8266WiFi.h`, `WiFi.hostname`, `SoftwareSerial` no
+PZEM), mas isso é cuidado de escrita, não verificação.
+
+Arduino Uno, Nano e Mega não servem: não têm rede, e a base inteira depende
+disso. O `#error` no topo da biblioteca avisa em vez de deixar o erro aparecer
+mais tarde e confuso.
+
+### Antes do primeiro fio
+
+Duas dessas integrações merecem leitura antes da chave de fenda. A **tomada com
+medição** mexe com 127 ou 220 V, e o transformador de corrente do PZEM abraça o
+fio de fase em vez de cortá-lo. A **fechadura** tem consequência de falha
+diferente do resto: um comando perdido numa luz é irrelevante, numa porta não —
+mantenha a fechadura mecânica funcionando, porque falta de luz é o caso normal e
+não a exceção. O cabeçalho de cada sketch traz a lista completa.
 
 ## Configurar sem cabo
 
