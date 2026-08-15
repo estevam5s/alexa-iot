@@ -8,8 +8,10 @@ import {
   Database,
   Download,
   ExternalLink,
+  FileText,
   GitBranch,
   HelpCircle,
+  Info,
   KeyRound,
   Languages,
   Mic,
@@ -22,6 +24,8 @@ import {
 } from "lucide-react";
 import { Cartao, Selo, TituloSecao } from "@/components/ui";
 import { Comando, Sintoma } from "@/components/montagem";
+import Readme from "@/components/readme";
+import { README } from "@/lib/readme";
 
 export const metadata: Metadata = { title: "Documentação" };
 
@@ -355,6 +359,7 @@ export default function PaginaDocumentacao() {
             { id: "comandos", titulo: "Comandos do dia a dia" },
             { id: "duvidas", titulo: "Dúvidas frequentes" },
             { id: "glossario", titulo: "Glossário" },
+            { id: "readme", titulo: "O README, na íntegra" },
           ].map((s) => (
             <a
               key={s.id}
@@ -619,6 +624,30 @@ export default function PaginaDocumentacao() {
             </Cartao>
           ))}
         </div>
+      </section>
+
+      {/* -------------------------------------------------------- README */}
+      <section id="readme" className="scroll-mt-20">
+        <TituloSecao
+          acao={
+            <span className="text-xs text-[var(--texto-fraco)]">
+              {README.length} seções, geradas do arquivo
+            </span>
+          }
+        >
+          <span className="flex items-center gap-1.5">
+            <FileText size={13} />O README, na íntegra
+          </span>
+        </TituloSecao>
+        <Cartao className="mb-3">
+          <p className="flex items-start gap-2 text-sm text-[var(--texto-fraco)]">
+            <Info size={15} className="mt-0.5 shrink-0 text-[var(--acento)]" />
+            É o mesmo <code className="font-mono text-[12px]">README.md</code> do repositório,
+            convertido na hora do build. Não é cópia: mudar o arquivo muda esta tela, e por isso
+            as duas nunca divergem.
+          </p>
+        </Cartao>
+        <Readme />
       </section>
 
       <section>

@@ -12,7 +12,8 @@ import {
   UploadCloud,
 } from "lucide-react-native";
 import { espaco, raio, useTema } from "../lib/tema";
-import { Cartao, Texto } from "../components/ui";
+import { Cartao, Texto, Titulo } from "../components/ui";
+import Readme from "../components/readme";
 
 const SECOES = [
   {
@@ -159,6 +160,15 @@ export default function Documentacao() {
       {SECOES.map((s) => (
         <Secao key={s.titulo} titulo={s.titulo} icone={s.icone} paragrafos={s.paragrafos} />
       ))}
+
+      <View style={{ gap: espaco.sm, marginTop: espaco.md }}>
+        <Titulo>O README, na íntegra</Titulo>
+        <Texto fraco tamanho={12}>
+          É o mesmo README.md do repositório, convertido na hora do build. Mudar o arquivo muda
+          esta tela, então as duas nunca divergem.
+        </Texto>
+        <Readme />
+      </View>
 
       <Cartao style={{ marginTop: espaco.md }}>
         <Texto fraco tamanho={12} style={{ lineHeight: 18 }}>
