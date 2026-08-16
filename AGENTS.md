@@ -270,10 +270,14 @@ rm -rf desktop/src-tauri/target/debug    # volta sozinho, ~1 GB
 - **Terra comum não é detalhe.** O dado é uma tensão, e tensão só existe
   comparada com alguma coisa. Sem o GND da fonte encontrando o GND do ESP32, a
   fita ignora tudo.
-- **3,3 V é fraco para fita de 12 V.** O WS2811 quer ~3,5 V para ler um "1".
-  Fica na fronteira e normalmente não acende. A solução é um **74AHCT125**
-  (`docs/img/conversor-nivel-74ahct125.png`). O `74HC125` sem o T **não serve** —
-  tem o mesmo problema de limiar.
+- **3,3 V é fraco para fita de 12 V — mas não sempre.** O WS2811 quer ~3,5 V
+  para ler um "1", então 3,3 V fica na fronteira. Quando não dá, a solução é um
+  **74AHCT125** (`docs/img/conversor-nivel-74ahct125.png`); o `74HC125` sem o T
+  **não serve**, tem o mesmo problema de limiar. Só que **a fita desta bancada
+  acendeu direto no GPIO13, sem conversor nenhum**, com as cores certas
+  (2026-08-16). Fronteira é fronteira: pode cair dos dois lados. Teste antes de
+  comprar a peça, e desconfie de quem diagnosticar conversor de nível sem ter
+  ligado.
 - **Identifique pino pela cor, nunca por tentativa.** Testar os três furos do
   conector no chute pode colocar 12 V num GPIO.
 - Diagramas prontos: `docs/img/ligacao-fita-3-fios.png`,
@@ -304,10 +308,21 @@ hardware/caixa/gerar-stl.py   gera e valida os STL da caixa impressa
   mais uma tabela de licenças com vitalícia para o admin, e a caixa de download
   do Windows com destino, licença, checksum e documentação. Bloqueado esperando
   o token em `web/.env.local` como `GITHUB_TOKEN`.
-- **A fita ainda não acendeu.** Fita, fonte, controlador original, firmware,
-  Wi-Fi, MQTT e painel estão todos verificados e funcionando. Falta a ligação
-  ESP32 ↔ fita, e a aposta é o conversor de nível. O diagrama está pronto; falta
-  entrar na rota `/hardware` das três plataformas.
+- ~~A fita ainda não acendeu.~~ **Acendeu em 2026-08-16**, com as cores certas,
+  ligada direto no GPIO13 — sem conversor de nível, e com o `ORDEM_CORES BRG`
+  que já estava lá. O que impedia eram duas coisas empilhadas, como sempre:
+  o **controlador original disputando a linha de dado** (dois mestres, e o de
+  12 V ganha do de 3,3 V), e depois a enxurrada do seletor de cor do painel,
+  que fazia a fita parecer desobediente quando estava obedecendo rápido demais.
+  Falta só o diagrama entrar na rota `/hardware` das três plataformas.
+- **O painel não recebe a confirmação de volta.** O comando chega na placa e ela
+  responde — o serial e a telemetria no banco provam —, mas o painel mostra "o
+  comando saiu, mas o dispositivo não confirmou" e a telemetria fica em
+  "aguardando". Quem não entrega é o Realtime do Supabase: o painel assina
+  `devices` (UPDATE) e `telemetry` (INSERT) em `estado-ao-vivo.ts`, as linhas
+  são inseridas, e o canal não avisa. Suspeitar de RLS na publicação antes de
+  suspeitar do código do painel. **O aviso é enganoso e já custou horas** — ele
+  parece dizer que o comando falhou, e não diz.
 - Um token do GitHub foi colado em texto puro numa conversa e **precisa ser
   revogado** em https://github.com/settings/tokens. Ele nunca foi usado.
 
