@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Palette, Sun } from "lucide-react";
 import { Cartao, cn } from "@/components/ui";
+
+/**
+ * Quanto o seletor de cor espera parado antes de avisar o dispositivo.
+ *
+ * O seletor nativo não tem "soltei o dedo": ele dispara uma mudança por
+ * movimento do cursor lá dentro. Sem esta espera, arrastar por um segundo
+ * manda dezenas de comandos, a fita pisca entre tons e parece desobediente.
+ * Já aconteceu: a placa passou minutos com o espaçamento mínimo de telemetria
+ * saturado por causa de um arraste.
+ */
+const ESPERA_COR_MS = 350;
 
 /** Presets escolhidos para cobrir o uso real: luz de trabalho, ambiente e cor. */
 const PRESETS = [
@@ -49,6 +60,30 @@ export default function ControlesDeCor({
   const [brilhoLocal, setBrilhoLocal] = useState(brilho);
   useEffect(() => setBrilhoLocal(brilho), [brilho]);
 
+  // A cor segue a mesma ideia, mas com relógio em vez de "soltou": ver
+  // ESPERA_COR_MS. A bolinha acompanha o cursor; o dispositivo ouve o final.
+  const [corLocal, setCorLocal] = useState(cor);
+  useEffect(() => setCorLocal(cor), [cor]);
+
+  const relogioDaCor = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (relogioDaCor.current) clearTimeout(relogioDaCor.current);
+  }, []);
+
+  /** Escolha contínua, vinda do seletor nativo: espera a mão parar. */
+  function arrastarCor(hex: string) {
+    setCorLocal(hex);
+    if (relogioDaCor.current) clearTimeout(relogioDaCor.current);
+    relogioDaCor.current = setTimeout(() => aoMudarCor(hex), ESPERA_COR_MS);
+  }
+
+  /** Escolha discreta, de um clique só: não faz sentido esperar. */
+  function escolherCor(hex: string) {
+    if (relogioDaCor.current) clearTimeout(relogioDaCor.current);
+    setCorLocal(hex);
+    aoMudarCor(hex);
+  }
+
   const efeitoAtual = efeitos.find((e) => e.slug === efeito);
   const corTemEfeito = efeitoAtual?.usa_cor ?? true;
 
@@ -94,12 +129,12 @@ export default function ControlesDeCor({
               type="button"
               title={p.nome}
               disabled={desabilitado || !corTemEfeito}
-              onClick={() => aoMudarCor(p.hex)}
+              onClick={() => escolherCor(p.hex)}
               style={{ background: p.hex }}
               className={cn(
                 "size-9 rounded-full border-2 transition-transform",
                 "disabled:cursor-not-allowed disabled:opacity-40",
-                cor.toUpperCase() === p.hex
+                corLocal.toUpperCase() === p.hex
                   ? "border-[var(--texto)] scale-110"
                   : "border-[var(--borda)] hover:scale-105",
               )}
@@ -117,9 +152,12 @@ export default function ControlesDeCor({
             <Palette size={15} className="text-[var(--texto-fraco)]" />
             <input
               type="color"
-              value={cor}
+              value={corLocal}
               disabled={desabilitado || !corTemEfeito}
-              onChange={(e) => aoMudarCor(e.target.value.toUpperCase())}
+              onChange={(e) => arrastarCor(e.target.value.toUpperCase())}
+              // O seletor fechando é a única confirmação clara que ele dá:
+              // manda na hora em vez de esperar o relógio.
+              onBlur={(e) => escolherCor(e.target.value.toUpperCase())}
               className="sr-only"
             />
           </label>
