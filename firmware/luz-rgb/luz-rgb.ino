@@ -148,6 +148,16 @@ void renderizar() {
   // O brilho do painel é percentual; a FastLED trabalha em 0-255.
   FastLED.setBrightness(map(brilho, 0, 100, 0, 255));
 
+  // O dithering temporal da FastLED liga sozinho com brilho abaixo de 255: ela
+  // alterna o valor entre quadros e deixa o olho tirar a média. Isso só
+  // funciona com show() rodando sem parar, e no sólido o loop() pinta uma vez e
+  // para. O quadro congela numa fase qualquer do ciclo, que é uma amostra
+  // enviesada — a cor sai deslocada, e deslocada de um jeito diferente a cada
+  // comando. Era o que fazia o painel acertar a cor "às vezes" com brilho
+  // baixo. Nos efeitos o show() corre a 60 fps, então lá o dithering cumpre o
+  // que promete e continua ligado.
+  FastLED.setDither(efeito == "solido" ? DISABLE_DITHER : BINARY_DITHER);
+
   if (efeito == "arco-iris") {
     fill_rainbow(leds, NUM_LEDS, passo, 255 / NUM_LEDS + 1);
 
