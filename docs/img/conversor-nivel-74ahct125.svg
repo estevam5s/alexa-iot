@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1400" width="1400" height="1400" font-family="-apple-system, Inter, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="s-v" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="s-b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#e5e2db"/></marker>
+    <marker id="s-d" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#22c55e"/></marker>
+    <marker id="s-a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f5a524"/></marker>
+  </defs>
+
+  <rect width="1400" height="1400" fill="#100f0d"/>
+
+  <text x="50" y="60" font-size="31" font-weight="700" fill="#f2f0ec">Conversor de nível 74AHCT125</text>
+  <text x="50" y="92" font-size="17" fill="#a39d90">Traduz os 3,3 V do ESP32 para os 5 V que a fita de 12 V espera ouvir</text>
+
+  <!-- por que -->
+  <rect x="50" y="120" width="1300" height="120" rx="10" fill="#1a1815" stroke="#423e38"/>
+  <text x="76" y="156" font-size="17" fill="#e5e2db">O ESP32 fala em <tspan font-weight="700" fill="#f5a524">3,3 V</tspan>. O chip da fita de 12 V só reconhece um "1" acima de mais ou menos <tspan font-weight="700" fill="#22c55e">3,5 V</tspan>.</text>
+  <text x="76" y="184" font-size="16" fill="#a39d90">Fica na fronteira: às vezes acende, às vezes acende errado, e quase sempre não acende nada — sem erro nenhum em lugar algum,</text>
+  <text x="76" y="210" font-size="16" fill="#a39d90">porque do lado do firmware a escrita aconteceu. O controlador original não sofre disso: ele já fala na tensão da fita.</text>
+
+  <!-- ============ ESP32 ============ -->
+  <rect x="50" y="300" width="250" height="290" rx="12" fill="#1a1815" stroke="#5c574e" stroke-width="2"/>
+  <text x="175" y="340" font-size="18" font-weight="700" fill="#f2f0ec" text-anchor="middle">ESP32</text>
+  <text x="175" y="362" font-size="13" fill="#a39d90" text-anchor="middle">alimentado pelo USB</text>
+
+  <rect x="78" y="382" width="194" height="40" rx="7" fill="#100f0d" stroke="#f5a524" stroke-width="2"/>
+  <text x="175" y="408" font-size="15" font-weight="700" fill="#f5a524" text-anchor="middle">GPIO 13</text>
+  <rect x="78" y="430" width="194" height="40" rx="7" fill="#100f0d" stroke="#dc2626" stroke-width="2"/>
+  <text x="175" y="456" font-size="15" font-weight="700" fill="#dc2626" text-anchor="middle">5V (ou VIN)</text>
+  <rect x="78" y="478" width="194" height="40" rx="7" fill="#100f0d" stroke="#e5e2db" stroke-width="2"/>
+  <text x="175" y="504" font-size="15" font-weight="700" fill="#e5e2db" text-anchor="middle">GND</text>
+  <text x="175" y="548" font-size="12" fill="#5c574e" text-anchor="middle">o 5V do USB alimenta só o</text>
+  <text x="175" y="566" font-size="12" fill="#5c574e" text-anchor="middle">conversor, nunca a fita</text>
+
+  <!-- ============ 74AHCT125 ============ -->
+  <rect x="510" y="270" width="380" height="420" rx="12" fill="#1a1815" stroke="#f5a524" stroke-width="2"/>
+  <text x="700" y="310" font-size="18" font-weight="700" fill="#f5a524" text-anchor="middle">74AHCT125</text>
+  <text x="700" y="332" font-size="13" fill="#a39d90" text-anchor="middle">14 pinos · use só o primeiro canal</text>
+
+  <rect x="540" y="352" width="320" height="38" rx="7" fill="#100f0d" stroke="#dc2626" stroke-width="2"/>
+  <text x="566" y="377" font-size="14" font-weight="700" fill="#dc2626">14</text>
+  <text x="700" y="377" font-size="14" fill="#e5e2db" text-anchor="middle">VCC → 5V do ESP32</text>
+
+  <rect x="540" y="398" width="320" height="38" rx="7" fill="#100f0d" stroke="#e5e2db" stroke-width="2"/>
+  <text x="566" y="423" font-size="14" font-weight="700" fill="#e5e2db">7</text>
+  <text x="700" y="423" font-size="14" fill="#e5e2db" text-anchor="middle">GND → terra comum</text>
+
+  <rect x="540" y="444" width="320" height="38" rx="7" fill="#100f0d" stroke="#a39d90" stroke-width="2"/>
+  <text x="566" y="469" font-size="14" font-weight="700" fill="#a39d90">1</text>
+  <text x="700" y="469" font-size="14" fill="#e5e2db" text-anchor="middle">1OE → GND (liga o canal)</text>
+
+  <rect x="540" y="490" width="320" height="38" rx="7" fill="#100f0d" stroke="#f5a524" stroke-width="2"/>
+  <text x="566" y="515" font-size="14" font-weight="700" fill="#f5a524">2</text>
+  <text x="700" y="515" font-size="14" fill="#e5e2db" text-anchor="middle">1A → entra o GPIO 13</text>
+
+  <rect x="540" y="536" width="320" height="38" rx="7" fill="#100f0d" stroke="#22c55e" stroke-width="2"/>
+  <text x="566" y="561" font-size="14" font-weight="700" fill="#22c55e">3</text>
+  <text x="700" y="561" font-size="14" fill="#e5e2db" text-anchor="middle">1Y → sai para a fita</text>
+
+  <text x="700" y="606" font-size="13" fill="#a39d90" text-anchor="middle">O pino 1 no GND é o que destrava a saída.</text>
+  <text x="700" y="628" font-size="13" fill="#a39d90" text-anchor="middle">Esquecer dele deixa a saída solta e nada acende.</text>
+  <text x="700" y="656" font-size="12" fill="#5c574e" text-anchor="middle">Os outros três canais podem ficar sem uso: ligue 5, 9 e 12 no GND</text>
+  <text x="700" y="674" font-size="12" fill="#5c574e" text-anchor="middle">e 4, 10 e 13 no 5V para não deixarem entrada solta.</text>
+
+  <!-- ============ FITA ============ -->
+  <rect x="1100" y="300" width="250" height="290" rx="12" fill="#1a1815" stroke="#5c574e" stroke-width="2"/>
+  <text x="1225" y="340" font-size="18" font-weight="700" fill="#f2f0ec" text-anchor="middle">FITA</text>
+  <text x="1225" y="362" font-size="13" fill="#a39d90" text-anchor="middle">conector de 3 vias</text>
+
+  <rect x="1128" y="382" width="194" height="40" rx="7" fill="#100f0d" stroke="#22c55e" stroke-width="2"/>
+  <text x="1225" y="408" font-size="15" font-weight="700" fill="#22c55e" text-anchor="middle">verde · dado</text>
+  <rect x="1128" y="430" width="194" height="40" rx="7" fill="#100f0d" stroke="#e5e2db" stroke-width="2"/>
+  <text x="1225" y="456" font-size="15" font-weight="700" fill="#e5e2db" text-anchor="middle">branco · GND</text>
+  <rect x="1128" y="478" width="194" height="40" rx="7" fill="#100f0d" stroke="#423e38"/>
+  <text x="1225" y="504" font-size="15" fill="#5c574e" text-anchor="middle">vermelho · +12V</text>
+  <text x="1225" y="548" font-size="12" font-weight="700" fill="#22c55e" text-anchor="middle">não mexa no vermelho:</text>
+  <text x="1225" y="566" font-size="12" font-weight="700" fill="#22c55e" text-anchor="middle">a fonte já está ligada nele</text>
+
+  <!-- fios -->
+  <path d="M272 402 C 380 402, 430 509, 540 509" stroke="#f5a524" stroke-width="5" fill="none" marker-end="url(#s-a)"/>
+  <text x="400" y="440" font-size="13" font-weight="600" fill="#f5a524" text-anchor="middle">3,3 V</text>
+
+  <path d="M272 450 C 360 450, 430 371, 540 371" stroke="#dc2626" stroke-width="5" fill="none" marker-end="url(#s-v)"/>
+  <path d="M272 498 C 360 498, 430 417, 540 417" stroke="#e5e2db" stroke-width="5" fill="none" marker-end="url(#s-b)"/>
+
+  <path d="M862 555 C 980 555, 1010 402, 1128 402" stroke="#22c55e" stroke-width="5" fill="none" marker-end="url(#s-d)"/>
+  <text x="1000" y="500" font-size="13" font-weight="600" fill="#22c55e" text-anchor="middle">5 V</text>
+
+  <path d="M862 417 C 960 417, 1020 450, 1128 450" stroke="#e5e2db" stroke-width="5" fill="none" marker-end="url(#s-b)"/>
+  <text x="1000" y="410" font-size="13" font-weight="600" fill="#e5e2db" text-anchor="middle">terra comum</text>
+
+  <!-- ============ materiais ============ -->
+  <rect x="50" y="740" width="630" height="250" rx="12" fill="#1a1815" stroke="#423e38"/>
+  <text x="78" y="782" font-size="19" font-weight="700" fill="#f2f0ec">O que comprar</text>
+  <circle cx="86" cy="820" r="4" fill="#f5a524"/>
+  <text x="104" y="826" font-size="15" fill="#e5e2db"><tspan font-weight="700">74AHCT125</tspan> em DIP de 14 pinos · uns R$ 5</text>
+  <circle cx="86" cy="856" r="4" fill="#a39d90"/>
+  <text x="104" y="862" font-size="15" fill="#a39d90">Serve o 74HCT125 e o 74HCT245. Não serve o 74HC125:</text>
+  <text x="104" y="884" font-size="15" fill="#a39d90">o HC sem o T tem o mesmo problema de limiar do ESP32.</text>
+  <circle cx="86" cy="918" r="4" fill="#a39d90"/>
+  <text x="104" y="924" font-size="15" fill="#a39d90">Um capacitor de 100 nF entre os pinos 14 e 7, se tiver.</text>
+  <text x="104" y="946" font-size="15" fill="#a39d90">Não é obrigatório para funcionar, ajuda na estabilidade.</text>
+  <text x="78" y="978" font-size="13" fill="#5c574e">Nada muda no firmware: o conversor é transparente, o GPIO 13 continua o mesmo.</text>
+
+  <!-- ============ se ainda assim ============ -->
+  <rect x="720" y="740" width="630" height="250" rx="12" fill="#1a1815" stroke="#423e38"/>
+  <text x="748" y="782" font-size="19" font-weight="700" fill="#f2f0ec">Se com o conversor ainda não acender</text>
+  <text x="748" y="818" font-size="15" fill="#a39d90">Aí o suspeito passa a ser o tipo da fita.</text>
+  <text x="748" y="856" font-size="15" fill="#e5e2db">Conta os fios do conector de entrada dela:</text>
+  <circle cx="756" cy="890" r="4" fill="#22c55e"/>
+  <text x="774" y="896" font-size="15" fill="#e5e2db"><tspan font-weight="700">3 fios</tspan> — é WS2811, só dado. O firmware já está certo.</text>
+  <circle cx="756" cy="926" r="4" fill="#f5a524"/>
+  <text x="774" y="932" font-size="15" fill="#e5e2db"><tspan font-weight="700">4 fios</tspan> — leva relógio junto: LPD6803 ou WS2801.</text>
+  <text x="774" y="954" font-size="15" fill="#a39d90">Aí muda o chip no firmware e entra um segundo GPIO.</text>
+
+  <!-- ============ ordem ============ -->
+  <rect x="50" y="1020" width="1300" height="260" rx="12" fill="#1a1815" stroke="#5c574e" stroke-width="2"/>
+  <text x="78" y="1062" font-size="19" font-weight="700" fill="#f2f0ec">Antes de comprar qualquer coisa</text>
+  <text x="78" y="1096" font-size="15" fill="#a39d90">O conversor é a aposta principal, mas ainda não é certeza. Tenta primeiro o que é de graça:</text>
+
+  <rect x="78" y="1120" width="1244" height="52" rx="8" fill="#100f0d" stroke="#22c55e" stroke-width="2"/>
+  <text x="700" y="1152" font-size="16" font-weight="700" fill="#22c55e" text-anchor="middle">GND do ESP32 no pino do branco  ·  GPIO 13 no pino do verde  ·  não encoste no vermelho</text>
+
+  <text x="78" y="1206" font-size="15" fill="#e5e2db">Identifica o pino <tspan font-weight="700">pela cor do fio da fita</tspan>, olhando onde o verde chega no conector.</text>
+  <text x="78" y="1234" font-size="15" font-weight="700" fill="#dc2626">Não teste os três furos no chute: acertar o do vermelho manda 12 V direto num pino do ESP32 e mata a placa.</text>
+  <text x="78" y="1262" font-size="14" fill="#5c574e">Se acender assim, pronto — o conversor vira só melhoria de estabilidade, não necessidade.</text>
+</svg>
