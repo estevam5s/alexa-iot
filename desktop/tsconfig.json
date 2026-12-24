@@ -1,0 +1,64 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+
+    "allowImportingTsExtensions": false,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+
+    // Os mesmos apelidos do painel, para os arquivos de `web/src` continuarem
+    // resolvendo `@/...` entre si. O cliente do Supabase é o único desviado:
+    // no painel ele fala com cookies, aqui com o token guardado localmente.
+    "baseUrl": ".",
+    "paths": {
+      // Os arquivos de `web/src` resolveriam os tipos do React em
+      // `web/node_modules`, e o TypeScript trata duas cópias como tipos
+      // diferentes: um `<div>` do painel deixaria de ser aceitável como `<div>`
+      // aqui. Fixar o caminho garante uma declaração só para os dois lados.
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/client": ["./node_modules/@types/react-dom/client"],
+
+      // As demais dependências que os arquivos de `web/src` importam.
+      //
+      // Sem isto o TypeScript sobe a partir da pasta do arquivo e só acha os
+      // pacotes em `web/node_modules` — que existe na máquina de quem também
+      // trabalha no painel, e não existe na integração contínua, onde só o
+      // desktop é instalado. Apontar o caminho torna esta pasta autossuficiente.
+      "lucide-react": ["./node_modules/lucide-react"],
+      "recharts": ["./node_modules/recharts"],
+      "three": ["./node_modules/@types/three"],
+      "@supabase/supabase-js": ["./node_modules/@supabase/supabase-js"],
+
+      // Só o tipo `Metadata`, usado pelas duas telas importadas do painel.
+      "next": ["./src/adaptadores/next-tipos.ts"],
+
+      "@/lib/supabase/client": ["./src/lib/supabase.ts"],
+      "@/lib/mqtt": ["./src/adaptadores/mqtt-desligado.ts"],
+      "@/*": ["../web/src/*"],
+      "next/link": ["./src/adaptadores/next-link.tsx"],
+      "next/navigation": ["./src/adaptadores/next-navigation.tsx"],
+      "next/dynamic": ["./src/adaptadores/next-dynamic.tsx"],
+      "next/image": ["./src/adaptadores/next-image.tsx"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "../web/src/components", "../web/src/lib"],
+  // Os dois arquivos trocados por adaptadores: type-checá-los aqui exigiria as
+  // dependências do Next e do pacote mqtt, que a janela não instala.
+  "exclude": ["../web/src/lib/supabase", "../web/src/lib/mqtt.ts"]
+}

@@ -1,0 +1,136 @@
+/*
+  A paleta, os tokens e as animações vêm do painel, sem cópia: este arquivo
+  importa o CSS de `web/src/app` e só acrescenta o que é próprio de janela —
+  área de arraste, rolagem discreta e o respiro do semáforo do macOS.
+
+  O Tailwind 4 descobre as classes lendo os arquivos; como metade da interface
+  mora fora desta pasta, as duas origens precisam ser declaradas.
+*/
+@import "../../web/src/app/globals.css";
+@import "@fontsource-variable/inter";
+
+@source "../src";
+@source "../../web/src/components";
+@source "../../web/src/lib";
+
+/*
+  O painel carrega a Inter pelo next/font, que não existe aqui. A fonte vem
+  empacotada junto do executável: uma janela de aplicativo não deve depender de
+  rede para desenhar texto, e a política de segurança do Tauri bloquearia a
+  requisição de qualquer modo.
+*/
+:root {
+  --font-inter: "Inter Variable";
+  /* Preenchido em tempo de execução no macOS, onde o semáforo fica sobre o conteúdo. */
+  --altura-titulo: 0px;
+}
+
+html,
+body,
+#raiz {
+  height: 100%;
+}
+
+body {
+  /* A janela é o quadro; quem rola é o conteúdo, como em qualquer aplicativo. */
+  overflow: hidden;
+  overscroll-behavior: none;
+  cursor: default;
+  user-select: none;
+}
+
+/* Texto que o usuário precisa copiar continua selecionável. */
+p,
+li,
+dd,
+code,
+pre,
+h1,
+h2,
+h3,
+input,
+textarea,
+[data-selecionavel] {
+  user-select: text;
+}
+
+/* Faixa de arraste da janela: sem isto não dá para mover o aplicativo. */
+[data-tauri-drag-region] {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+[data-tauri-drag-region] button,
+[data-tauri-drag-region] a,
+[data-tauri-drag-region] input {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/*
+  Barra de rolagem fina e sem seta, como o resto do sistema. A do WebKit
+  aparece só quando o ponteiro está por perto.
+*/
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--texto-fraco) 35%, transparent);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--texto-fraco) 60%, transparent);
+  background-clip: content-box;
+}
+
+/*
+  Transição entre telas. Uma janela de aplicativo troca de conteúdo sem
+  recarregar, e um corte seco parece defeito; o deslocamento é curto de
+  propósito, para não atrasar quem só quer apagar a luz.
+*/
+@keyframes entrar-tela {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tela {
+  animation: entrar-tela 180ms ease-out;
+}
+
+@keyframes brilho-lateral {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.item-lateral {
+  animation: brilho-lateral 220ms ease-out both;
+}
+
+/* Respeita quem pediu menos animação; o globals.css já zera as durações. */
+@media (prefers-reduced-motion: reduce) {
+  .tela,
+  .item-lateral {
+    animation: none;
+  }
+}

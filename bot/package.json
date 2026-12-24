@@ -1,0 +1,14 @@
+{
+  "name": "alexaiot-bot",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Bot do Telegram do AlexaIoT, por long-polling.",
+  "scripts": {
+    "start": "node --experimental-strip-types index.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.3",
+    "mqtt": "^5.15.2"
+  }
+}

@@ -1,0 +1,71 @@
+# ---------------------------------------------------------------------------
+# Segredos. Nada daqui vai para o repositório, nem sendo ele privado.
+# Os arquivos .example ao lado mostram o formato, sem os valores.
+# ---------------------------------------------------------------------------
+
+# Credenciais dos scripts, do painel e do app
+.env
+.env.*
+!.env.example
+
+# Credenciais gravadas no firmware: Wi-Fi, Sinric, broker e token do banco
+firmware/**/secrets.h
+firmware/**/secrets-*.h
+!firmware/**/secrets*.h.example
+
+# ---------------------------------------------------------------------------
+# Dependências e artefatos de build
+# ---------------------------------------------------------------------------
+
+node_modules/
+.next/
+out/
+dist/
+.expo/
+.vercel/
+*.tsbuildinfo
+
+# arduino-cli
+.build*/
+*.bin
+*.elf
+*.map
+*.hex
+
+# Python
+__pycache__/
+*.pyc
+
+# ---------------------------------------------------------------------------
+# Arte original.
+#
+# Os assets derivados (ícones e fotos otimizadas) estão versionados em
+# web/src/app, web/public, App/assets e docs/img. Os originais pesam alguns
+# megabytes e não são necessários para rodar o projeto.
+# ---------------------------------------------------------------------------
+
+setup.png
+setup2.png
+setup3.png
+TODO.md
+
+# Credenciais da VPS: host, senha de root, EasyPanel, brokers. Estava solto na
+# raiz e fora do .gitignore — um "git add -A" levaria tudo para o GitHub.
+dados-vps.md
+
+# Despejo do flash da placa. NUNCA versionar: a imagem inclui a partição NVS,
+# e nela ficam a senha do Wi-Fi, as chaves do Sinric, a senha do broker e o
+# token do dispositivo — em texto legível para quem abrir o arquivo.
+firmware/backups/
+
+# ---------------------------------------------------------------------------
+# Sistema
+# ---------------------------------------------------------------------------
+
+.DS_Store
+._*
+*.log
+
+# O SaaS de onde a landing veio. Ficou aqui como referência durante o port e
+# não faz parte do projeto: são 464 MB de node_modules e um dashboard falso.
+/arduino-iot-saas/

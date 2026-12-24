@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=AlexaIoT
+GenericName=Controle de IoT
+Comment=Controle da fita de LED e da cafeteira por ESP32
+Exec=alexaiot
+Icon=alexaiot
+Terminal=false
+Categories=Utility;
+Keywords=iot;esp32;alexa;automacao;luz;
+StartupWMClass=AlexaIoT

@@ -1,0 +1,28 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "padrao",
+  "description": "O mínimo que a janela precisa. Sem shell e sem rede arbitrária. A escrita em disco existe só para salvar os arquivos de impressão 3D, e sempre no caminho que o próprio usuário escolheu no diálogo do sistema.",
+  "windows": ["principal"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus",
+    "core:window:allow-unminimize",
+    "core:window:allow-start-dragging",
+    "core:app:allow-version",
+
+    "opener:allow-open-url",
+    "notification:default",
+    "os:allow-platform",
+    "os:allow-version",
+    "dialog:allow-message",
+    "dialog:allow-confirm",
+    "dialog:allow-save",
+    "fs:allow-write-file",
+    "process:allow-restart",
+    "autostart:allow-enable",
+    "autostart:allow-disable",
+    "autostart:allow-is-enabled"
+  ]
+}

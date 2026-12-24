@@ -1,0 +1,12 @@
+# O contexto de build vira uma cópia enviada ao daemon: sem isto, node_modules
+# e .next sobem centenas de megabytes a cada build, para serem descartados na
+# primeira camada.
+node_modules
+.next
+.vercel
+.git
+
+# Chave nenhuma entra na imagem. As públicas vão por --build-arg, as de servidor
+# por --env-file em execução.
+.env
+.env.*
