@@ -1,42 +1,93 @@
 <div align="center">
 
-<img src="docs/img/logo.png" alt="AlexaIoT" width="440">
+<img src="docs/marca/logo.svg" alt="Logo: AlexaIoT" width="120" />
 
-# AlexaIoT
+# AlexaIoT: fita de LED e cafeteira por voz
 
-**Fita de LED controlada por voz, painel web e aplicativo**
+**Voz pela Alexa, painel web e aplicativo controlando os mesmos aparelhos, sempre com o mesmo estado.**
 
-![ESP32](https://img.shields.io/badge/ESP32-Freenove_WROOM-000?style=flat-square&logo=espressif&logoColor=white)
-![Arduino](https://img.shields.io/badge/Arduino-C++-00979D?style=flat-square&logo=arduino&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-16-000?style=flat-square&logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Expo](https://img.shields.io/badge/Expo-SDK_57-000?style=flat-square&logo=expo&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres_17-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
-![MQTT](https://img.shields.io/badge/MQTT-Mosquitto-660066?style=flat-square&logo=eclipsemosquitto&logoColor=white)
-![Alexa](https://img.shields.io/badge/Alexa-Sinric_Pro-00CAFF?style=flat-square&logo=amazonalexa&logoColor=white)
-![Vercel](https://img.shields.io/badge/Deploy-Vercel-000?style=flat-square&logo=vercel&logoColor=white)
+Projeto de estágio que liga uma fita de LED e uma cafeteira a três caminhos de controle ao mesmo tempo. Inclui firmware próprio para ESP32, broker MQTT, painel em Next.js, aplicativo em Expo, programa de computador, robô e peças para impressão 3D em OpenSCAD.
 
-Projeto de estágio que liga uma fita de LED a três caminhos de controle ao mesmo
-tempo: comando de voz pela Alexa, painel web e aplicativo. Os três compartilham
-o mesmo estado, então o que você faz em um aparece nos outros em segundos. Com
-fita endereçável, também entram cor, brilho e efeitos. Um ESP32 recebe os
-comandos, um broker MQTT próprio faz a ponte em tempo real, e o Postgres guarda
-histórico, telemetria e agendamentos que rodam sozinhos.
+🔗 **Documentação:** [docs/](docs/)
 
-[Painel ao vivo](https://iot-fita-led.vercel.app) ·
-[Guia de montagem](docs/hardware.md) ·
-[Comandos de voz](docs/alexa.md) ·
-[Broker MQTT](docs/mqtt.md) ·
-[Trocar de conta Sinric](docs/trocar-conta-sinric.md) ·
-[App de computador](desktop/README.md)
+> 🤝 **Vai continuar o projeto (você ou outro agente/dev)?** O endereço antigo do painel (`iot-fita-led.vercel.app`) respondia 404 em 25/12/2026: o painel precisa ser publicado de novo. O estágio de cada parte está em **Estado do projeto**.
+
+<br/>
+
+![ESP32](https://img.shields.io/badge/ESP32-E7352C?style=for-the-badge&logo=espressif&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![Expo SDK 57](https://img.shields.io/badge/Expo_SDK_57-000020?style=for-the-badge&logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![MQTT](https://img.shields.io/badge/MQTT-660066?style=for-the-badge&logo=eclipsemosquitto&logoColor=white)
+![Alexa](https://img.shields.io/badge/Alexa-00CAFF?style=for-the-badge&logo=amazonalexa&logoColor=white)
 
 </div>
 
 ---
 
-## Arquitetura
+## 📑 Sumário
+
+1. [O que é](#-o-que-é)
+2. [É um SaaS ou Micro-SaaS?](#-é-um-saas-ou-micro-saas)
+3. [Visão geral em números](#-visão-geral-em-números)
+4. [Arquitetura](#-arquitetura)
+5. [Como fica montado](#-como-fica-montado)
+6. [Estado do projeto](#-estado-do-projeto)
+7. [Estrutura](#-estrutura)
+8. [Como rodar](#-como-rodar)
+9. [O que o painel faz](#-o-que-o-painel-faz)
+10. [Banco](#-banco)
+11. [Caminho do comando](#-caminho-do-comando)
+12. [Segurança](#-segurança)
+13. [Hardware](#-hardware)
+14. [Publicação](#-publicação)
+15. [Agenda e cenas](#-agenda-e-cenas)
+16. [App móvel](#-app-móvel)
+17. [Marca](#-marca)
+18. [Configurando sem editar arquivo](#-configurando-sem-editar-arquivo)
+19. [Entrega dos agendamentos](#-entrega-dos-agendamentos)
+20. [Quando a fita não acende](#-quando-a-fita-não-acende)
+21. [Quando o relé não aciona](#-quando-o-relé-não-aciona)
+22. [Vários aparelhos](#-vários-aparelhos)
+23. [Aparelhos com firmware pronto](#-aparelhos-com-firmware-pronto)
+24. [Reconhecer a placa conectada](#-reconhecer-a-placa-conectada)
+25. [Configurar sem cabo](#-configurar-sem-cabo)
+26. [Repositório e deploy](#-repositório-e-deploy)
+27. [Perguntas frequentes](#-perguntas-frequentes)
+28. [Licença](#-licença)
+
+---
+
+## 🎯 O que é
+
+AlexaIoT: fita de LED e cafeteira controladas por voz na Alexa, painel web e aplicativo, com o mesmo estado nos três. ESP32 com firmware próprio, MQTT, Next.js, Expo, app desktop, bot, Supabase e peças em OpenSCAD.
+
+---
+
+## 🏷 É um SaaS ou Micro-SaaS?
+
+Projeto acadêmico de internet das coisas. Não é um produto à venda.
+
+---
+
+## 📊 Visão geral em números
+
+| Item | Quantidade |
+|---|---|
+| Arquivos no repositório | 486 |
+| Linhas de código | 65.443 |
+| Linguagens principais | TypeScript (telas), TypeScript, Arduino, SQL |
+| Telas (rotas de página) | 52 |
+| Rotas de API | 10 |
+| Fluxos do GitHub Actions | 1 |
+
+Contagem de 25/12/2026, sem dependências nem arquivos gerados pela instalação.
+
+---
+
+## 🧠 Arquitetura
 
 ```
   Voz     ->  Echo  ->  nuvem Alexa  ->  nuvem Sinric  ->  WebSocket  ->  ESP32
@@ -48,7 +99,9 @@ histórico, telemetria e agendamentos que rodam sozinhos.
 Ligar pela voz atualiza o painel. Ligar pelo painel atualiza o app da Alexa.
 Nada disso exige abrir porta no roteador: quem inicia toda conexão é a placa.
 
-## Como fica montado
+---
+
+## 📌 Como fica montado
 
 | Com módulo relé | Com fita WS2812B | Cafeteira, na rede elétrica |
 |---|---|---|
@@ -62,7 +115,7 @@ uma ligação por vez: em **Ligação**, logo acima do diagrama elétrico.
 
 O que as lojas brasileiras vendem como "fita digital 6803" não é LPD6803: são
 três fios, então é **WS2811 de 12V**, com os LEDs em grupos de três. Continua
-sendo um fio de dados só, e o firmware é o mesmo — mudam a fonte, a fiação e a
+sendo um fio de dados só, e o firmware é o mesmo, mudam a fonte, a fiação e a
 contagem de pixels.
 
 <img src="docs/img/ligacao-fita-ws2811.png" alt="Diagrama completo da ligação da fita WS2811 de 12V no ESP32">
@@ -76,7 +129,9 @@ Escolha o chip em **Dispositivos**: o diagrama, a contagem de pixels e a lista
 de materiais mudam junto. No firmware, os defines ficam no topo de
 `firmware/luz-rgb/luz-rgb.ino`.
 
-## Estado do projeto
+---
+
+## 📌 Estado do projeto
 
 | Parte | Situação |
 |---|---|
@@ -92,7 +147,9 @@ de materiais mudam junto. No firmware, os defines ficam no topo de
 | Relé acionando a fita | GPIO comuta; falta completar a fiação do módulo |
 | Firmware fora do ESP32 | rodando: cortina no Arduino UNO R4 WiFi, online e obedecendo |
 
-## Estrutura
+---
+
+## 🧠 Estrutura
 
 ```
 logo.png                arte original da marca, fora do versionamento
@@ -116,7 +173,9 @@ hardware/caixa/          caixa impressa em 3D: OpenSCAD, STL prontos e o gerador
 firmware/integracoes/   aparelhos para as placas que ainda vão chegar, com a base compartilhada
 ```
 
-## Como rodar
+---
+
+## 💻 Como rodar
 
 ### Firmware
 
@@ -179,7 +238,9 @@ cp .env.example .env.local     # e preencha
 npm run dev
 ```
 
-## O que o painel faz
+---
+
+## 🧩 O que o painel faz
 
 | Rota | Conteúdo |
 |---|---|
@@ -211,7 +272,9 @@ curl -X POST http://localhost:3000/api/telemetria \
   -d '{"token":"SEU_DEVICE_TOKEN","ligado":false,"rssi":-52,"heap":210000}'
 ```
 
-## Banco
+---
+
+## 💾 Banco
 
 Aplicado pela Management API, sem precisar abrir o painel do Supabase:
 
@@ -229,7 +292,9 @@ O firmware não carrega a chave de serviço. Ele se identifica pelo
 `registrar_evento`, que são `security definer`. Um token vazado mexe em um
 dispositivo, não na base inteira.
 
-## Caminho do comando
+---
+
+## ⌨ Caminho do comando
 
 Quem publica no broker é sempre o servidor. A senha do MQTT viraria parte do
 bundle se o navegador publicasse direto, e bundle é público mesmo em rota
@@ -253,7 +318,9 @@ variável não existe em produção, de propósito.
 O estado é publicado com retain no broker, e a presença usa o Last Will: se a
 placa cair sem se despedir, o broker publica `offline` no lugar dela.
 
-## Segurança
+---
+
+## 🔒 Segurança
 
 - `.env`, `web/.env.local` e os `secrets-*.h` estão no `.gitignore`.
 - A chave `service_role` e o token `sbp_` ficam apenas no servidor. Nada de
@@ -270,7 +337,9 @@ placa cair sem se despedir, o broker publica `offline` no lugar dela.
   internet. Para uma fita de LED isso é aceitável; para algo que importe, use o
   listener TLS em 8883 com o certificado da VPS.
 
-## Hardware
+---
+
+## 📌 Hardware
 
 A pinagem completa fica em [docs/hardware.md](docs/hardware.md) e também dentro
 do painel, em `/hardware`, lida do banco.
@@ -291,7 +360,7 @@ desligado ou reiniciando.
 O projeto nasceu de ESP32, e por muito tempo essa era a resposta inteira. Ela
 deixou de ser: painel, aplicativo, broker e banco nunca souberam qual placa está
 do outro lado, e quem sabia era a biblioteca comum do firmware. O que dependia
-da placa — reiniciar, medir a RAM livre, ler o MAC, abrir a conexão TLS — foi
+da placa, reiniciar, medir a RAM livre, ler o MAC, abrir a conexão TLS, foi
 para `firmware/integracoes/biblioteca/AlexaIotBase/src/placas.h`, e placa nova é
 um bloco novo lá.
 
@@ -301,12 +370,12 @@ um bloco novo lá.
 | ESP32-CAM | compila, nunca gravada | sim | sim | sim |
 | Arduino UNO R4 WiFi | gravada na placa | sim | não | não |
 | ESP8266 | prevista, nunca compilada | sim | sim | sim |
-| UNO R4 Minima, Uno, Nano, Mega | não tem rádio | — | — | — |
+| UNO R4 Minima, Uno, Nano, Mega | não tem rádio |, |, |, |
 
 Os dois "não" do UNO R4 WiFi não são trabalho por fazer. A SinricPro, que leva a
 voz direto ao firmware, declara suportar `esp8266`, `esp32` e `rp2040`; a
 gravação pela rede é o `ArduinoOTA`, que vem no core do ESP. Em ambos falta do
-lado da biblioteca de terceiros, não do lado desta placa — e o comando pelo
+lado da biblioteca de terceiros, não do lado desta placa, e o comando pelo
 painel continua igual, porque esse caminho é MQTT.
 
 O UNO R4 WiFi é dois chips: o sketch roda num Renesas RA4M1 (Cortex-M0+, 32 KB
@@ -324,7 +393,9 @@ Ligação do relé de 5 V no UNO R4 WiFi:
 | 5V | VCC do módulo relé |
 | GND | GND do relé e da fonte |
 
-## Publicação
+---
+
+## 🚀 Publicação
 
 O painel roda em <https://iot-fita-led.vercel.app>. O repositório é
 `estevam5s/alexa-iot`, privado, e a Vercel está ligada a ele: **todo push na
@@ -347,7 +418,9 @@ apenas no servidor.
 A raiz do projeto na Vercel aponta para `web/`, já que o repositório guarda o
 painel, o aplicativo e o firmware juntos.
 
-## Agenda e cenas
+---
+
+## 📌 Agenda e cenas
 
 **Agendamentos** rodam no banco, com `pg_cron` a cada minuto. Valem com o
 navegador fechado e o celular desligado. O horário é o de Brasília, convertido
@@ -364,7 +437,9 @@ Verificado na bancada: um agendamento criado para dali a 100 segundos disparou
 sozinho e a placa registrou `{"ligado":true,"cor":"#00ff88","brilho":55}` no
 serial, sem nenhum navegador aberto.
 
-## App móvel
+---
+
+## 📌 App móvel
 
 Publicado como `@estevam5s/controle-iot`. Para atualizar sem passar pela loja:
 
@@ -382,7 +457,9 @@ CI=1 npx eas-cli build --platform android --profile preview
 As variáveis do app vivem no EAS, não no repositório. Só as `EXPO_PUBLIC_*`
 entram no bundle, e nenhuma delas é segredo.
 
-## Marca
+---
+
+## 🎨 Marca
 
 O logo vive em `logo.png`, na raiz. Os assets derivados foram gerados a partir
 dele e ficam versionados:
@@ -402,7 +479,9 @@ o anel da Alexa: o logo inteiro vira um borrão azul em 16 px. E a marca aparece
 sempre dentro de um quadrado preto próprio, porque é neon sobre preto e sumiria
 no tema claro.
 
-## Configurando sem editar arquivo
+---
+
+## 🔑 Configurando sem editar arquivo
 
 Rede Wi-Fi, credenciais do Sinric e endereço do broker mudam com o tempo. Em
 **Dispositivos** dá para editar tudo isso pelo painel ou pelo app, e o botão
@@ -412,7 +491,9 @@ digitação e garante que o namespace MQTT e o token batem com o cadastro.
 O que fica no banco é a configuração desejada; a placa continua com a cópia
 gravada nela. Depois de mudar algo, gere o arquivo e regrave.
 
-## Entrega dos agendamentos
+---
+
+## 📌 Entrega dos agendamentos
 
 O caminho normal é push: o cron do banco chama a API, que publica no broker. Só
 que MQTT não garante entrega, e uma assinatura caída sem a placa perceber faz a
@@ -428,22 +509,23 @@ certo, então o pull não repete o que já foi entregue.
 Comandos com mais de dez minutos são descartados: ninguém quer a luz acendendo
 sozinha porque um agendamento antigo ficou pendurado na fila.
 
-## Quando a fita não acende
+---
+
+## 🩹 Quando a fita não acende
 
 ![Três fios, três destinos diferentes](docs/img/ligacao-fita-3-fios.png)
 
 A confusão mais comum é tratar energia e dado como a mesma coisa. A fita precisa
 das duas, e elas vêm de lugares diferentes: os 12V da fonte, o dado do ESP32. O
-ESP32 não tem 12V para dar e nunca vai ter — sem a fonte, nenhuma cor acende.
+ESP32 não tem 12V para dar e nunca vai ter, sem a fonte, nenhuma cor acende.
 
 O vermelho da fita **nunca** encosta no ESP32. O único fio que os dois
 compartilham é o terra, e compartilhar o terra não é detalhe: o dado é uma
 tensão, e tensão só existe comparada com alguma coisa. Sem terra em comum, a
 fita recebe sinal sem referência e ignora tudo.
 
-
 Duas causas já aconteceram neste projeto, e nenhuma das duas dá erro em lugar
-nenhum — é o que torna as duas difíceis.
+nenhum, é o que torna as duas difíceis.
 
 **A placa estava com o firmware do relé.** O `luz-completo` liga e desliga um
 GPIO; ele nunca emite dados de WS2811. Com ele gravado, nenhuma fiação faz a
@@ -472,7 +554,7 @@ do ESP32 assim:
 não esse. Num `#if`, macro que não existe vale zero: a FastLED conclui que a
 placa não tem RMT e cai num controlador que gera os pulsos batendo o pino na
 unha. WS2811 lê cada bit pelo tempo que a linha fica alta, em centenas de
-nanossegundos, e um laço em C interrompido pelo Wi-Fi não segura isso — a fita
+nanossegundos, e um laço em C interrompido pelo Wi-Fi não segura isso, a fita
 fica apagada e o firmware acha que escreveu. Escreveu mesmo; ninguém do outro
 lado entendeu.
 
@@ -483,7 +565,7 @@ WARN: Using GENERIC fallback clockless controller - platform-specific driver not
 ```
 
 Definir a macro na mão destrava a detecção, mas aí aparece o motivo real de ela
-estar quebrada: o driver RMT4 da 3.10 não compila — referencia
+estar quebrada: o driver RMT4 da 3.10 não compila, referencia
 `ChannelEngineRMT4::create()`, que não existe. Esse caminho apodreceu porque o
 IDF 4 saiu de suporte. Subir a FastLED só vale junto com o core 3.x, que usa
 RMT5.
@@ -501,7 +583,7 @@ o pino escrito na tela é onde o fio realmente está. Não usa Wi-Fi, MQTT nem
 banco: se acender aqui, o problema estava na configuração; se não acender em
 nenhum pino, o problema é físico.
 
-A cor é branco de propósito — branco é os três canais no máximo, então independe
+A cor é branco de propósito, branco é os três canais no máximo, então independe
 da ordem de cores. A segunda rodada acende só três pixels: se a fita reagir nela
 e ficar apagada na primeira, o dado chega e o que falta é corrente.
 
@@ -531,7 +613,9 @@ fio ou na fonte:
 O terra comum é o esquecimento mais comum: o dado do ESP32 só faz sentido para a
 fita se os dois compartilharem o GND. Só o fio de dados não basta.
 
-## Quando o relé não aciona
+---
+
+## 🩹 Quando o relé não aciona
 
 O módulo tem três pinos: **IN, GND e VCC**. Os três precisam estar ligados. LED
 aceso significa apenas que VCC e GND estão bons; se o IN estiver solto, o relé
@@ -548,7 +632,9 @@ O firmware varre os GPIOs seguros um a um, anunciando cada um no serial e
 alternando o nível. Quando o relé clicar, o pino anunciado é onde o fio está, e
 o texto diz se ele aciona em nível alto ou baixo.
 
-## Vários aparelhos
+---
+
+## 📌 Vários aparelhos
 
 O projeto controla mais de um ESP32 ao mesmo tempo. Cada aparelho tem namespace
 MQTT próprio, token próprio e device próprio na Alexa; o painel troca entre eles
@@ -557,9 +643,11 @@ por um seletor, e a agenda, o histórico e a telemetria são separados.
 Hoje estão cadastrados a **Fita de LED** e a **Cafeteira**. A conta gratuita do
 Sinric Pro permite três aparelhos com voz.
 
-## Aparelhos com firmware pronto
+---
 
-Seis integrações já têm código escrito, compilando e gravável por um comando —
+## 📌 Aparelhos com firmware pronto
+
+Seis integrações já têm código escrito, compilando e gravável por um comando ,
 só falta comprar a placa. Elas vivem em `firmware/integracoes/`, cada uma na
 própria pasta, e **nenhuma altera o firmware que já está gravado** na fita e na
 cafeteira.
@@ -582,8 +670,8 @@ para colocar no sketch do ar-condicionado.
 Wi-Fi com reconexão, MQTT com *last will*, telemetria no Supabase e gravação
 pela rede são iguais em todo aparelho do projeto. Isso virou a biblioteca
 `firmware/integracoes/biblioteca/AlexaIotBase`, e cada sketch implementa só duas
-funções — o que fazer com um comando que chegou e o que acrescentar à telemetria
-— ficando com umas quarenta linhas próprias.
+funções, o que fazer com um comando que chegou e o que acrescentar à telemetria
+, ficando com umas quarenta linhas próprias.
 
 Ela é header-only de propósito: assim enxerga o `secrets.h` do sketch, que é
 justamente o arquivo que não vai para o repositório.
@@ -592,7 +680,7 @@ justamente o arquivo que não vai para o repositório.
 
 Os sete sketches compilam sem aviso para `esp32:esp32:esp32` com o core 2.0.17,
 C++17 e `min_spiffs` (a câmera usa o perfil `esp32cam`). O maior é o
-ar-condicionado, com 1,09 MB — 55% da partição.
+ar-condicionado, com 1,09 MB, 55% da partição.
 
 **Nada foi testado em hardware**, porque as placas ainda não foram compradas.
 Compilar prova que o código está correto para o compilador, não que o fio está
@@ -611,15 +699,17 @@ mais tarde e confuso.
 Duas dessas integrações merecem leitura antes da chave de fenda. A **tomada com
 medição** mexe com 127 ou 220 V, e o transformador de corrente do PZEM abraça o
 fio de fase em vez de cortá-lo. A **fechadura** tem consequência de falha
-diferente do resto: um comando perdido numa luz é irrelevante, numa porta não —
+diferente do resto: um comando perdido numa luz é irrelevante, numa porta não ,
 mantenha a fechadura mecânica funcionando, porque falta de luz é o caso normal e
 não a exceção. O cabeçalho de cada sketch traz a lista completa.
 
-## Reconhecer a placa conectada
+---
+
+## 📌 Reconhecer a placa conectada
 
 Em **Dispositivos** existe um cartão que diz qual placa está espetada no
 computador. Nenhum ESP32 aparece como "ESP32": o que o sistema enxerga é o
-conversor USB-serial soldado nela, e são poucos modelos — CH340, CH9102, CP2102,
+conversor USB-serial soldado nela, e são poucos modelos, CH340, CH9102, CP2102,
 FT232 ou o USB nativo da Espressif. Do par VID/PID sai o chip, o palpite de qual
 placa é, o driver que o sistema pode pedir e a porta a passar para o script.
 
@@ -630,13 +720,13 @@ tela:
   direto do sistema, sem pedir nada, e revarre a cada dois segundos. Espetar o
   cabo faz a placa aparecer sozinha.
 - **Painel no navegador**: a Web Serial exige que você escolha a porta num
-  diálogo, uma vez. Isso não é limitação a contornar — sem esse passo, qualquer
+  diálogo, uma vez. Isso não é limitação a contornar, sem esse passo, qualquer
   página aberta saberia o que está espetado na sua USB. Funciona em Chrome, Edge
   e Opera; Firefox e Safari não implementam.
 - **Celular**: não tem. No iOS não existe serial para aplicativo comum e no
   Android o USB host não passa pelo Expo Go. O que a tela mostra é o que o
   celular sabe de verdade e sabe bem: em que rede a placa entrou, com que IP e
-  com que sinal — que responde de qualquer lugar, e é a pergunta real na maioria
+  com que sinal, que responde de qualquer lugar, e é a pergunta real na maioria
   das vezes.
 
 ### As redes salvas, e o que não é lido
@@ -652,7 +742,9 @@ para tirá-las de lá; nenhum é usado. Senha salva pertence a quem digitou, e u
 aplicativo que a lê sozinho é um aplicativo que a exfiltra sozinho. A senha
 continua indo pelas suas mãos, no campo logo abaixo.
 
-## Configurar sem cabo
+---
+
+## 🔑 Configurar sem cabo
 
 Depois da primeira gravação, mudanças de rede, credenciais e broker chegam
 sozinhas na placa. Você edita em **Dispositivos** e a placa aplica em até um
@@ -677,8 +769,8 @@ laço.
 
 Isso não é teoria: aconteceu num teste real. A senha estava nula no banco, o
 firmware a tratou como vazia, a conexão falhou por trinta segundos e o retorno
-automático devolveu a placa à rede boa. O bug foi corrigido — campo vazio agora
-significa "não informado", nunca "apagar" — e a rede de segurança provou que
+automático devolveu a placa à rede boa. O bug foi corrigido, campo vazio agora
+significa "não informado", nunca "apagar", e a rede de segurança provou que
 funciona.
 
 ### O que ainda precisa de cabo
@@ -707,7 +799,9 @@ rodando, então uma placa travada ou fora da rede só aceita cabo.
 O painel monta esse comando pronto para cada aparelho, em **Ligação → Mudei a
 configuração: preciso regravar a placa?**
 
-## Repositório e deploy
+---
+
+## 🚀 Repositório e deploy
 
 O código vive em `estevam5s/alexa-iot`, privado. A Vercel está ligada a esse
 repositório: **todo push na `main` publica em produção**, e qualquer outra
@@ -744,3 +838,27 @@ ln -sf ../../scripts/verificar-segredos.sh .git/hooks/pre-commit   # já instala
 Ela procura formatos de credencial, não valores específicos: um segredo
 rotacionado continuaria sendo detectado. Se acusar falso positivo, ajuste o
 padrão no próprio script.
+
+---
+
+## ❓ Perguntas frequentes
+
+**Preciso de uma Alexa?**
+Só para a voz. O painel e o aplicativo controlam os aparelhos sem ela.
+
+**Funciona com outro ESP32?**
+O firmware foi feito para a placa citada em **Hardware**; em outra, confira os pinos.
+
+---
+
+## 📄 Licença
+
+Sem arquivo de licença neste repositório: até que uma seja incluída, valem os direitos do autor. Fale com [Estevam Souza](https://www.estevamsouza.com.br/contact) antes de reutilizar.
+
+---
+
+<div align="center">
+
+Feito por [Estevam Souza](https://www.estevamsouza.com.br)
+
+</div>
