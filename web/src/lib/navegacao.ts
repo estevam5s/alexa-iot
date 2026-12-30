@@ -17,6 +17,7 @@ import {
   Package,
   Palette,
   Puzzle,
+  Radio,
   ScrollText,
   Settings,
   Users,
@@ -84,6 +85,15 @@ export const GRUPOS_NAV: GrupoNav[] = [
         rotulo: "Análise",
         icone: BarChart3,
         descricao: "Exportar dados e ler com IA",
+      },
+      {
+        // Só admin: o aparelho é um só e as credenciais dele são do servidor.
+        // Ver `api/infravermelho/route.ts`.
+        href: "/infravermelho",
+        rotulo: "Infravermelho",
+        icone: Radio,
+        descricao: "Controle universal da Tuya",
+        soAdmin: true,
       },
     ],
   },

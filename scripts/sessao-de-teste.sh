@@ -80,7 +80,7 @@ ROTAS=(
   /painel /alexa /agenda /historico /analise /dispositivos /hardware /placas
   /projeto-final /produtos /produtos/fita-led /produtos/cafeteira
   /produtos/ar-condicionado /integracoes /automacoes /documentacao
-  /baixar /versao /configuracoes /contas
+  /baixar /versao /configuracoes /contas /infravermelho
 )
 
 FALHAS=0

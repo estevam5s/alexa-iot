@@ -40,6 +40,9 @@ const Produtos = lazy(() => import("@/app/(painel)/produtos/page"));
 const Produto = lazy(() => import("./telas/produto"));
 const Documentacao = lazy(() => import("@/app/(painel)/documentacao/page"));
 const Placas = lazy(() => import("@/app/(painel)/placas/page"));
+// Componente, e não a página: ele busca sozinho pelo `/api/infravermelho`, que a
+// ponte leva para produção com o token da sessão.
+const Infravermelho = lazy(() => import("@/components/infravermelho"));
 const Baixar = lazy(() => import("./telas/baixar"));
 
 function Autenticado() {
@@ -57,6 +60,7 @@ function Autenticado() {
             <Route path="/alexa" element={<Alexa />} />
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/historico" element={<Historico />} />
+            <Route path="/infravermelho" element={<Infravermelho />} />
             <Route path="/dispositivos" element={<Dispositivos />} />
             <Route path="/hardware" element={<Ligacao />} />
             <Route path="/placas" element={<Placas />} />

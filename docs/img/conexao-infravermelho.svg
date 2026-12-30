@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 830" width="1340" height="830" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3f3a34"/></marker>
+    <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+    <marker id="sc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8378"/></marker>
+  </defs>
+  <rect width="1340" height="830" fill="#faf8f5"/>
+
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#1c1917">Como o SRW-004 se conecta ao sistema</text>
+  <text x="40" y="80" font-size="15" fill="#6b645a">Nenhum fio entre ele e as suas placas: só a fonte USB e o Wi-Fi. A ligação com o painel é pela internet.</text>
+
+  <g transform="translate(0,70)">
+  <!-- faixas -->
+  <rect x="24" y="112" width="640" height="300" rx="14" fill="none" stroke="#d9d3c9" stroke-dasharray="6 6"/>
+  <text x="40" y="136" font-size="12" font-weight="700" letter-spacing="1.2" fill="#8a8378">INTERNET</text>
+  <rect x="684" y="112" width="632" height="424" rx="14" fill="none" stroke="#d9d3c9" stroke-dasharray="6 6"/>
+  <text x="700" y="136" font-size="12" font-weight="700" letter-spacing="1.2" fill="#8a8378">SUA CASA</text>
+
+  <!-- caixas principais -->
+  <g font-size="16" font-weight="600" fill="#1c1917" text-anchor="middle">
+    <rect x="44" y="200" width="170" height="110" rx="12" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/>
+    <text x="129" y="245">Painel</text>
+    <text x="129" y="268" font-size="13" font-weight="400" fill="#6b645a">/infravermelho</text>
+    <text x="129" y="288" font-size="13" font-weight="400" fill="#6b645a">você clica na tecla</text>
+
+    <rect x="264" y="200" width="170" height="110" rx="12" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/>
+    <text x="349" y="245">Servidor do painel</text>
+    <text x="349" y="268" font-size="13" font-weight="400" fill="#6b645a">Vercel</text>
+    <text x="349" y="288" font-size="13" font-weight="400" fill="#6b645a">/api/infravermelho</text>
+
+    <rect x="484" y="200" width="160" height="110" rx="12" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/>
+    <text x="564" y="245">Nuvem da Tuya</text>
+    <text x="564" y="268" font-size="13" font-weight="400" fill="#6b645a">projeto em</text>
+    <text x="564" y="288" font-size="13" font-weight="400" fill="#6b645a">iot.tuya.com</text>
+
+    <rect x="704" y="200" width="150" height="110" rx="12" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/>
+    <text x="779" y="245">Roteador</text>
+    <text x="779" y="268" font-size="13" font-weight="400" fill="#6b645a">Wi-Fi 2,4 GHz</text>
+    <text x="779" y="288" font-size="13" font-weight="400" fill="#6b645a">(5 GHz não serve)</text>
+
+    <rect x="914" y="190" width="170" height="130" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+    <text x="999" y="232" font-size="18" font-weight="700">SRW-004</text>
+    <ellipse cx="999" cy="262" rx="46" ry="13" fill="#1c1917"/>
+    <circle cx="999" cy="262" r="3" fill="#60a5fa"/>
+    <text x="999" y="300" font-size="13" font-weight="400" fill="#6b645a">controle de infravermelho</text>
+  </g>
+
+  <!-- equipamentos -->
+  <g font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">
+    <rect x="1166" y="158" width="140" height="50" rx="10" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/><text x="1236" y="189">TV</text>
+    <rect x="1166" y="230" width="140" height="50" rx="10" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/><text x="1236" y="261">Ar-condicionado</text>
+    <rect x="1166" y="302" width="140" height="50" rx="10" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/><text x="1236" y="333">Som</text>
+  </g>
+
+  <!-- setas do caminho do comando -->
+  <g stroke="#3f3a34" stroke-width="2" fill="none" marker-end="url(#s)">
+    <path d="M214 255H260"/><path d="M434 255H480"/><path d="M644 255H700"/><path d="M854 255H910"/>
+  </g>
+  <g stroke="#c2410c" stroke-width="2" fill="none" stroke-dasharray="3 5" marker-end="url(#sa)">
+    <path d="M1084 240L1162 186"/><path d="M1084 255H1162"/><path d="M1084 270L1162 324"/>
+  </g>
+  <g font-size="12" fill="#6b645a" text-anchor="middle">
+    <text x="237" y="188">HTTPS</text>
+    <text x="457" y="176">pedido</text><text x="457" y="190">assinado</text>
+    <text x="672" y="188">internet</text>
+    <text x="882" y="188">Wi-Fi</text>
+    <text x="1128" y="140" fill="#c2410c" font-weight="600">infravermelho</text>
+    <text x="1128" y="155" fill="#c2410c">38 kHz, até 10 m</text>
+  </g>
+
+  <!-- nota das credenciais -->
+  <path d="M349 362V314" stroke="#8a8378" stroke-width="1.5" fill="none" marker-end="url(#sc)"/>
+  <rect x="244" y="362" width="210" height="40" rx="8" fill="#f1ede6"/>
+  <text x="349" y="379" font-size="12" fill="#3f3a34" text-anchor="middle">As chaves TUYA_* ficam só aqui,</text>
+  <text x="349" y="394" font-size="12" fill="#3f3a34" text-anchor="middle">nunca no navegador</text>
+
+  <!-- fonte USB -->
+  <path d="M999 430V324" stroke="#3f3a34" stroke-width="2" fill="none" marker-end="url(#s)"/>
+  <rect x="914" y="430" width="170" height="80" rx="12" fill="#fff" stroke="#3f3a34" stroke-width="1.5"/>
+  <text x="999" y="464" font-size="16" font-weight="600" fill="#1c1917" text-anchor="middle">Fonte USB</text>
+  <text x="999" y="486" font-size="13" fill="#6b645a" text-anchor="middle">5 V / 1 A, cabo Micro-USB</text>
+  <text x="1012" y="382" font-size="12" fill="#6b645a">único fio do aparelho</text>
+
+  <!-- aviso de visada -->
+  <text x="1236" y="384" font-size="12" fill="#6b645a" text-anchor="middle">mesmo cômodo,</text>
+  <text x="1236" y="399" font-size="12" fill="#6b645a" text-anchor="middle">sem parede no meio</text>
+
+  <!-- celular e alexa -->
+  <rect x="704" y="430" width="150" height="80" rx="12" fill="#fff" stroke="#8a8378" stroke-width="1.5"/>
+  <text x="779" y="464" font-size="16" font-weight="600" fill="#1c1917" text-anchor="middle">Celular</text>
+  <text x="779" y="486" font-size="13" fill="#6b645a" text-anchor="middle">app Smart Life</text>
+  <path d="M704 470H600Q564 470 564 434V314" stroke="#8a8378" stroke-width="1.5" fill="none" stroke-dasharray="6 5" marker-end="url(#sc)"/>
+  <text x="634" y="490" font-size="12" fill="#6b645a" text-anchor="middle">pareia o aparelho e</text>
+  <text x="634" y="505" font-size="12" fill="#6b645a" text-anchor="middle">cria os controles (1 vez)</text>
+
+  <rect x="484" y="46" width="160" height="50" rx="10" fill="#fff" stroke="#8a8378" stroke-width="1.5"/>
+  <text x="564" y="77" font-size="15" font-weight="600" fill="#1c1917" text-anchor="middle">Alexa</text>
+  <path d="M564 96V196" stroke="#8a8378" stroke-width="1.5" fill="none" stroke-dasharray="6 5" marker-end="url(#sc)"/>
+  <text x="574" y="160" font-size="12" fill="#6b645a">skill Smart Life (opcional)</text>
+
+  <!-- passos -->
+  <rect x="24" y="560" width="1292" height="176" rx="14" fill="#fff" stroke="#d9d3c9"/>
+  <text x="44" y="590" font-size="12" font-weight="700" letter-spacing="1.2" fill="#8a8378">O QUE VOCÊ FAZ, EM ORDEM</text>
+  <g font-size="14" fill="#1c1917">
+    <text x="44" y="620"><tspan font-weight="700">1.</tspan> Ligue o SRW-004 na fonte USB, no cômodo dos equipamentos.</text>
+    <text x="44" y="646"><tspan font-weight="700">2.</tspan> Segure o botão 5 a 7 s e adicione no Smart Life (celular no Wi-Fi 2,4 GHz).</text>
+    <text x="44" y="672"><tspan font-weight="700">3.</tspan> No Smart Life, crie um controle para cada equipamento.</text>
+    <text x="44" y="698"><tspan font-weight="700">4.</tspan> Em iot.tuya.com, crie o projeto e vincule a conta do Smart Life pelo QR Code.</text>
+    <text x="700" y="620"><tspan font-weight="700">5.</tspan> Copie Access ID, Access Secret e Device ID para o web/.env.local</text>
+    <text x="720" y="642">e para a Vercel, nas variáveis TUYA_CLIENT_ID, TUYA_CLIENT_SECRET</text>
+    <text x="720" y="664">e TUYA_DEVICE_ID.</text>
+    <text x="700" y="690"><tspan font-weight="700">6.</tspan> Rode ./iniciar.sh, abra /infravermelho e aperte uma tecla.</text>
+    <text x="700" y="720" font-size="12" fill="#6b645a">Linha cheia: caminho do comando. Tracejada cinza: configuração. Laranja: infravermelho.</text>
+  </g>
+  </g>
+</svg>
