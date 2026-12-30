@@ -62,7 +62,8 @@ O aviso "espelhe na mesma tarefa" ficou anos aqui e mesmo assim
 **Rotas do painel** (todas exigem sessão): `/painel`, `/alexa`, `/agenda`,
 `/historico`, `/analise`, `/dispositivos`, `/hardware`, `/placas`, `/projeto-final`,
 `/produtos` + as três subrotas, `/integracoes`, `/automacoes`, `/documentacao`,
-`/baixar`, `/versao`, `/configuracoes`. `/ar-condicionado` virou redirect para
+`/baixar`, `/versao`, `/configuracoes`, e duas só de admin: `/contas` e
+`/infravermelho`. `/ar-condicionado` virou redirect para
 `/produtos/ar-condicionado` — o endereço antigo já tinha sido publicado.
 
 ### Idioma e estilo
@@ -657,6 +658,8 @@ web/src/lib/plataformas.ts    QUAIS placas o projeto aceita e o que cada uma faz
                               cinco estados, porque "compila" e "gravada" não são
                               a mesma coisa. Lido pelo painel e pelo site
 web/src/lib/icones-produto.ts tabela de ícones SEM "use client" — ver §6
+web/src/lib/tuya.ts           cliente da nuvem da Tuya, SÓ SERVIDOR (assina com o secret)
+web/src/lib/infravermelho.ts  o SRW-004: ficha, roteiro de preparo, contrato rota/tela
 web/src/lib/projeto-final.ts  caixa 3D, PCB, componentes (espelhado)
 web/src/lib/codigos-firmware.ts  GERADO — os sketches empacotados
 web/src/lib/readme.ts         GERADO — o README como árvore de blocos
@@ -800,6 +803,41 @@ Também entrou uma correção na base que vale para as duas arquiteturas:
 o DHCP até 5 s antes de anunciar o IP — sem isso o R4 dizia `IP 0.0.0.0` e a
 primeira tentativa de MQTT falhava com estado −2, um erro que parece do broker e
 é de pressa. Boot completo caiu de 22 s para 12 s.
+
+### 🟡 Infravermelho pela Tuya: escrito, nunca testado com o aparelho (12/11/2026)
+
+`/infravermelho` controla um SRW-004 (controle universal da Tuya, comprado
+pronto). **É o único aparelho que não passa pelo broker**: o firmware dele é
+fechado, então o servidor fala com a nuvem da Tuya. Detalhes e o roteiro do dia
+em que ele chegar: `docs/controle-infravermelho.md`.
+
+O aparelho ainda não foi comprado. Sem `TUYA_CLIENT_ID`, `TUYA_CLIENT_SECRET` e
+`TUYA_DEVICE_ID` a tela mostra o roteiro de preparo, e isso é o estado correto,
+não defeito. O que foi provado: 401 e 400 da rota (o 403 de não-admin não foi exercitado), a tela no navegador, e o
+pedido assinado chegando à Tuya (credencial falsa devolve `2009 clientId is
+invalid`). **O que não foi: tudo que depende de credencial real** — listas,
+teclas, ar-condicionado, DIY. Os formatos de resposta vêm da documentação; se
+uma lista vier vazia com o aparelho configurado, desconfie dos nomes de campo em
+`lib/tuya.ts` antes de desconfiar da conta.
+
+Não está em `/historico` nem em `/agenda` (ambos supõem `devices` e broker), e
+não tem tela no App. A rota é só de admin porque as credenciais são do servidor
+e valem para um aparelho só.
+
+**Decisão de 13/11/2026: o ar-condicionado não terá placa.** Quem emite é o
+SRW-004, e a voz vai pela skill Smart Life, não pela Sinric Pro. O aparelho
+"Ar-condicionado" da Sinric, a linha dele em `devices` e
+`/produtos/ar-condicionado` ainda descrevem a versão com ESP32 e LED: estão
+desatualizados de propósito, esperando o dono decidir o que fazer com cada um.
+Não grave o sketch do ar em placa nenhuma sem ele pedir.
+
+### `./iniciar.sh` e o disco exFAT
+
+`./iniciar.sh` sobe o painel (ou `producao`, `desktop`, `app`). Esta cópia do
+repositório mora num volume exFAT, onde o macOS cria um `._nome` ao lado de cada
+arquivo. O cache do Turbopack morre com `Failed to open database: invalid digit
+found in string` ao encontrá-los em `web/.next`. O script apaga os `._*` de
+`.next` a cada subida; quem rodar `next dev` direto neste disco vai ver o erro.
 
 ### O que foi construído desde então (não refaça)
 
